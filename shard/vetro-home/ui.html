@@ -76,6 +76,7 @@ h3{font-size:14.5px;margin:18px 0 8px;font-weight:650}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;border:1px solid var(--border);background:var(--bg);cursor:pointer;position:relative;font-size:12.5px;text-align:center}
 .app img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--raised)}
 .app.off{opacity:.38}
+.app.lock{cursor:default}
 .app.off:after{content:"nascosta";position:absolute;top:6px;right:6px;font-size:10px;background:var(--raised);border-radius:5px;padding:1px 5px}
 .app span{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -479,11 +480,11 @@ $('cards').addEventListener('input', function (e) { if (e.target.dataset.k === '
 // ---------- apps ----------
 function renderApps() {
   $('apps').innerHTML = apps.map(function (a) {
-    return '<div class="app' + (C.hidden.indexOf(a.slug) >= 0 ? ' off' : '') + '" data-slug="' + esc(a.slug) + '"><img src="icon?slug=' + encodeURIComponent(a.slug) + '" alt=""><span>' + esc(a.label) + '</span></div>';
+    return '<div class="app' + (a.locked ? ' lock' : C.hidden.indexOf(a.slug) >= 0 ? ' off' : '') + '" data-slug="' + esc(a.slug) + '"' + (a.locked ? ' title="Always on the Home: it leads back to the TV\'s own screen"' : '') + '><img src="icon?slug=' + encodeURIComponent(a.slug) + '" alt=""><span>' + esc(a.label) + '</span></div>';
   }).join('') || '<p class="muted">Vetro has not listed the apps yet.</p>';
 }
 $('apps').addEventListener('click', function (e) {
-  var t = e.target.closest('.app'); if (!t) return;
+  var t = e.target.closest('.app'); if (!t || t.classList.contains('lock')) return;
   var s = t.dataset.slug, i = C.hidden.indexOf(s);
   if (i >= 0) C.hidden.splice(i, 1); else C.hidden.push(s);
   t.classList.toggle('off'); save();

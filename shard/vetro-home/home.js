@@ -189,16 +189,20 @@ setInterval(function () {
 }, 3750);
 
 // ---------- rows ----------
+// The All apps and Settings tiles travel in the app list, so they move like the apps do.
+function special(a) { return a.special === 'all' ? L.all : a.special === 'settings' ? L.settings : null; }
+function appTile(a, cls) {
+  var sp = a.special, ic = sp === 'all' ? icon('grid') : sp === 'settings' ? icon('gear', ' stroke-width="1.4"') : null;
+  return '<div class="tile app' + cls + '" data-slug="' + esc(a.slug) + '"' + (sp === 'all' ? ' data-all="1"' : sp === 'settings' ? ' data-set="1"' : '') + '>' +
+    (ic ? '<div class="ic all">' + ic + '</div>' : '<div class="ic"><img src="/api/icon/' + encodeURIComponent(a.slug) + '"></div>') +
+    '<div class="nm">' + esc(special(a) || a.label) + '</div></div>';
+}
 function buildRows() {
   var st = S.state, html = '', rows = [];
   if (st.rows.apps && st.apps.length) {
-    var shown = st.apps.length, tot = st.appsTotal;
+    var shown = st.appsShown, tot = st.appsTotal;
     html += '<div class="row" data-r="apps"><h2>' + L.apps + '<span>' + (tot > shown ? L.visible(shown, tot) : '') + '</span></h2><div class="strip"><div class="track">' +
-      '<div class="tile app" data-all="1"><div class="ic all">' + icon('grid') + '</div><div class="nm">' + L.all + '</div></div>' +
-      '<div class="tile app" data-set="1"><div class="ic all">' + icon('gear', ' stroke-width="1.4"') + '</div><div class="nm">' + L.settings + '</div></div>' +
-      st.apps.map(function (a) {
-        return '<div class="tile app" data-slug="' + esc(a.slug) + '"><div class="ic"><img src="/api/icon/' + encodeURIComponent(a.slug) + '"></div><div class="nm">' + esc(a.label) + '</div></div>';
-      }).join('') +
+      st.apps.map(function (a) { return appTile(a, ''); }).join('') +
       '</div></div></div>';
     rows.push('apps');
   }
@@ -298,6 +302,7 @@ function open(body) {
   veil();
   api('/api/open', body).catch(function (e) { $('veil').className = ''; toast(L.cant + e.message); });
 }
+function openApp(a) { return a.special === 'settings' ? openSettings() : open({ slug: a.slug }); }
 function activate() {
   var r = S.rows[S.focus.row], el = items(S.focus.row)[S.focus.idx[S.focus.row]];
   if (!el) return;
@@ -328,7 +333,7 @@ function adjust(dir) {
 // ---------- all apps ----------
 function gridHtml() {
   return '<div id="gt">' + S.all.map(function (a) {
-    return '<div class="tile app' + (a.inHome ? ' home' : '') + '" data-slug="' + esc(a.slug) + '"><div class="ic"><img src="/api/icon/' + encodeURIComponent(a.slug) + '"></div><div class="nm">' + esc(a.label) + '</div></div>';
+    return appTile(a, a.inHome ? ' home' : '');
   }).join('') + '</div>';
 }
 function loadAll() {
@@ -386,15 +391,18 @@ function openMenu(where) {
   if (where === 'home') {
     t = homeApp();
     if (!t) return;
-    opts = [{ id: 'move', label: L.move }, { id: 'hide', label: L.remove }];
+    opts = [{ id: 'move', label: L.move }];
+    if (!t.app.locked) opts.push({ id: 'hide', label: L.remove });
   } else {
     var a = S.all && S.all[S.allIdx];
     if (!a) return;
     t = { app: a, el: $('grid').querySelectorAll('.app')[S.allIdx] };
-    opts = [{ id: 'open', label: L.open }, a.inHome ? { id: 'hide', label: L.remove } : { id: 'add', label: L.add }];
+    opts = [{ id: 'open', label: L.open }];
+    if (!a.inHome) opts.push({ id: 'add', label: L.add });
+    else if (!a.locked) opts.push({ id: 'hide', label: L.remove });
     if (a.removable) opts.push({ id: 'uninstall', label: L.uninstall, warn: true });
   }
-  S.menu = { where: where, app: t.app, el: t.el, opts: opts, idx: 0, title: t.app.label };
+  S.menu = { where: where, app: t.app, el: t.el, opts: opts, idx: 0, title: special(t.app) || t.app.label };
   paintMenu();
 }
 function paintMenu() {
@@ -429,10 +437,11 @@ function choose() {
     return paintMenu();
   }
   closeMenu();
-  if (o.id === 'open') { closeAll(); return open({ slug: a.slug }); }
+  if (o.id === 'open') { closeAll(); return openApp(a); }
   if (o.id === 'move') { S.moving = { slug: a.slug, before: S.state.apps.slice() }; return paintFocus(); }
-  if (o.id === 'add') return rowChange({ op: 'add', slug: a.slug }).then(function () { toast(L.added(a.label)); return loadAll(); }).catch(function (e) { toast(L.failed + e.message); });
-  if (o.id === 'hide') return rowChange({ op: 'hide', slug: a.slug }).then(function () { toast(L.removed(a.label)); if (S.all) return loadAll(); }).catch(function (e) { toast(L.failed + e.message); });
+  var name = special(a) || a.label;
+  if (o.id === 'add') return rowChange({ op: 'add', slug: a.slug }).then(function () { toast(L.added(name)); return loadAll(); }).catch(function (e) { toast(L.failed + e.message); });
+  if (o.id === 'hide') return rowChange({ op: 'hide', slug: a.slug }).then(function () { toast(L.removed(name)); if (S.all) return loadAll(); }).catch(function (e) { toast(L.failed + e.message); });
 }
 // moving an app along the row: the list changes at once, the order is kept on OK
 function moveBy(dir) {
@@ -441,7 +450,7 @@ function moveBy(dir) {
   var j = i + dir;
   if (i < 0 || j < 0 || j >= apps.length) return;
   var t = apps[i]; apps[i] = apps[j]; apps[j] = t;
-  S.focus.idx[S.focus.row] = j + 2;   // the All and Settings tiles come first
+  S.focus.idx[S.focus.row] = j;
   buildRows();
 }
 function endMove(keep) {
@@ -611,7 +620,7 @@ document.addEventListener('keyup', function (e) {
   okDown = 0;
   if (okLong) { okLong = false; return; }
   if (S.menu || S.moving || S.set) return;
-  if (S.all) { var a = S.all[S.allIdx]; closeAll(); if (a) open({ slug: a.slug }); return; }
+  if (S.all) { var a = S.all[S.allIdx]; closeAll(); if (a) openApp(a); return; }
   activate();
 });
 
