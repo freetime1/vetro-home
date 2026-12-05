@@ -20,7 +20,9 @@ At the top, the clock and the date, the weather, and up to four values from Home
 label: power from the solar panels, a battery, an outdoor temperature, whether the internet is on its backup line.
 
 Under them come the rows. The apps are the app row of Samsung's Home, in your order, as Vetro's launcher reads it;
-apps can be hidden, and the first tile opens every installed app. The inputs are Live TV and the HDMI ports, with the
+the first tile opens every installed app and the second the quick settings. Hold OK on an app to move it along the
+row or take it off Home; in All apps, hold OK to add an app to Home or to uninstall it, when the TV lets that package
+go (a second OK confirms). The inputs are Live TV and the HDMI ports, with the
 name each device gives itself over HDMI-CEC and an icon for its kind (streaming box, games console, sound bar, disc
 player, computer); empty ports can be left out. A third row of Home Assistant cards is off unless you want it: lights,
 switches, covers, climate, fans, scenes and scripts, where OK switches a card and holding OK adjusts it with left/right
@@ -39,7 +41,11 @@ The Home speaks English, or Italian when the TV is set to Italian.
 ## Settings
 
 Everything is set from Vetro's dashboard, in the **Home** tab under Vetro Shards. Changes are saved as you make them
-and the TV shows them within a minute.
+and the TV shows them within a minute. The quick things also have a panel on the TV itself (the gear tile): wallpaper,
+drift, fade, darkening, weather source and units, names under icons, the inputs and cards rows, and the minutes before
+the Home dims. The Home Assistant address and token, the place and the entities stay on Vetro's page.
+
+![Quick settings on the TV](docs/screenshots/quick-settings.png)
 
 ![The settings page](docs/screenshots/settings.png)
 
@@ -72,7 +78,9 @@ package's process on 127.0.0.1 but does let it reach the TV's LAN address. Reque
 
 It runs two kinds of commands as root, through Vetro: `app_launcher -s <appId>` to open the app you choose (closing
 it first with `app_launcher -k` when Vetro's launcher says so), and `app_launcher -s org.tizen.tv-viewer` to show the
-picture after you choose an input.
+picture after you choose an input. When you uninstall an app from All apps, it asks Vetro to remove that package
+(`/components/action`), with the same rule as Vetro's own page: a user package the TV marks removable, never Vetro
+itself or this Home's app.
 
 It contacts Vetro on 127.0.0.1, Open-Meteo (if the weather comes from the internet), your Home Assistant (if you
 connect it) and raw.githubusercontent.com (only to download a wallpaper set you choose, checked against its
