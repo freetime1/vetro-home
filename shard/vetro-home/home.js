@@ -62,7 +62,7 @@ var T = {
     date: function (d, T) { return T.days[d.getDay()] + ', ' + T.months[d.getMonth()] + ' ' + d.getDate(); },
     wx: { 'clear-night': 'Clear', sunny: 'Sunny', partlycloudy: 'Partly cloudy', cloudy: 'Cloudy', rainy: 'Rain', pouring: 'Heavy rain', snowy: 'Snow', 'snowy-rainy': 'Sleet',
       hail: 'Hail', fog: 'Fog', lightning: 'Thunderstorm', 'lightning-rainy': 'Thunderstorm', windy: 'Windy', 'windy-variant': 'Windy', exceptional: 'Warning' },
-    apps: 'Apps', all: 'All', allApps: 'All apps', visible: function (a, b) { return a + ' of ' + b + ' shown'; }, inputs: 'Inputs', on: 'Devices on HDMI ',
+    apps: 'Apps', all: 'All', tv: 'TV', allApps: 'All apps', visible: function (a, b) { return a + ' of ' + b + ' shown'; }, inputs: 'Inputs', on: 'Devices on HDMI ',
     live: 'Live TV', connected: 'Connected', nothing: 'Nothing connected', inUse: 'In use', home: 'Home', hold: 'Hold OK to adjust',
     adjust: 'left / right (or CH −/+) to adjust · OK or Back when done', setup: 'Set up in Vetro', cant: 'Cannot open it: ', weather: 'Weather: ',
     open: 'Open', move: 'Move', remove: 'Remove from Home', add: 'Add to Home', uninstall: 'Uninstall',
@@ -72,7 +72,7 @@ var T = {
     settings: 'Settings', sHelp: '↑ ↓ choose · ← → change · Back closes',
     sMore: 'Home Assistant, the place and the entities: on the Home page inside Vetro', sDl: 'Downloading the wallpapers…',
     S: { set: 'Wallpaper', drift: 'Slow drift', crossfade: 'Fade between times of day', darkening: 'Darkening', wsrc: 'Weather', unit: 'Units',
-      labels: 'Names under icons', inputs: 'Inputs row', connectedOnly: 'Only connected inputs', ha: 'Home cards', idle: 'Dim after' },
+      labels: 'Names under icons', live: 'TV tile', inputs: 'Inputs row', connectedOnly: 'Only connected inputs', ha: 'Home cards', idle: 'Dim after' },
     V: { landscape: 'Landscape', abstract: 'Abstract', own: 'Your pictures', none: 'None', internet: 'Internet', ha: 'Home Assistant', off: 'Off',
       yes: 'On', no: 'Off', never: 'Never', min: ' min' },
     allHelp: '<b>Hold OK</b> on an app to <b>add it to Home</b> or <b>uninstall it</b> (when the TV allows it); on Home, to <b>move</b> or <b>remove</b> it · <i></i> already on Home'
@@ -83,7 +83,7 @@ var T = {
     date: function (d, T) { return T.days[d.getDay()] + ' ' + d.getDate() + ' ' + T.months[d.getMonth()]; },
     wx: { 'clear-night': 'Sereno', sunny: 'Soleggiato', partlycloudy: 'Poco nuvoloso', cloudy: 'Nuvoloso', rainy: 'Pioggia', pouring: 'Rovesci', snowy: 'Neve', 'snowy-rainy': 'Pioggia e neve',
       hail: 'Grandine', fog: 'Nebbia', lightning: 'Temporale', 'lightning-rainy': 'Temporale', windy: 'Vento', 'windy-variant': 'Vento', exceptional: 'Allerta' },
-    apps: 'App', all: 'Tutte', allApps: 'Tutte le app', visible: function (a, b) { return a + ' di ' + b + ' visibili'; }, inputs: 'Ingressi', on: 'Dispositivi su HDMI ',
+    apps: 'App', all: 'Tutte', tv: 'TV', allApps: 'Tutte le app', visible: function (a, b) { return a + ' di ' + b + ' visibili'; }, inputs: 'Ingressi', on: 'Dispositivi su HDMI ',
     live: 'TV in diretta', connected: 'Collegato', nothing: 'Niente collegato', inUse: 'In uso', home: 'Casa', hold: 'Tieni premuto OK per regolare',
     adjust: 'sinistra / destra (o CH −/+) per regolare · OK o Indietro per finire', setup: 'Da configurare in Vetro', cant: 'Non si apre: ', weather: 'Meteo: ',
     open: 'Apri', move: 'Sposta', remove: 'Togli dalla Home', add: 'Aggiungi alla Home', uninstall: 'Disinstalla',
@@ -93,7 +93,7 @@ var T = {
     settings: 'Impostazioni', sHelp: '↑ ↓ scegli · ← → cambia · Indietro chiude',
     sMore: 'Home Assistant, città ed entità: nella pagina Home dentro Vetro', sDl: 'Scarico gli sfondi…',
     S: { set: 'Sfondo', drift: 'Movimento lento', crossfade: 'Dissolvenza tra le fasce', darkening: 'Oscuramento', wsrc: 'Meteo', unit: 'Unità',
-      labels: 'Nomi sotto le icone', inputs: 'Riga Ingressi', connectedOnly: 'Solo ingressi collegati', ha: 'Card Casa', idle: 'Riposo dopo' },
+      labels: 'Nomi sotto le icone', live: 'Casella TV', inputs: 'Riga Ingressi', connectedOnly: 'Solo ingressi collegati', ha: 'Card Casa', idle: 'Riposo dopo' },
     V: { landscape: 'Paesaggio', abstract: 'Astratto', own: 'Le tue foto', none: 'Nessuno', internet: 'Internet', ha: 'Home Assistant', off: 'Spento',
       yes: 'Sì', no: 'No', never: 'Mai', min: ' min' },
     allHelp: '<b>Tieni premuto OK</b> su un\'app per <b>aggiungerla alla Home</b> o <b>disinstallarla</b> (se la TV lo permette); sulla Home, per <b>spostarla</b> o <b>toglierla</b> · <i></i> già nella Home'
@@ -190,9 +190,9 @@ setInterval(function () {
 
 // ---------- rows ----------
 // The All apps and Settings tiles travel in the app list, so they move like the apps do.
-function special(a) { return a.special === 'all' ? L.all : a.special === 'settings' ? L.settings : null; }
+function special(a) { return a.special === 'all' ? L.all : a.special === 'settings' ? L.settings : a.special === 'live' ? L.tv : null; }
 function appTile(a, cls) {
-  var sp = a.special, ic = sp === 'all' ? icon('grid') : sp === 'settings' ? icon('gear', ' stroke-width="1.4"') : null;
+  var sp = a.special, ic = sp === 'all' ? icon('grid') : sp === 'settings' ? icon('gear', ' stroke-width="1.4"') : sp === 'live' ? icon('antenna', ' stroke-width="1.4"') : null;
   return '<div class="tile app' + cls + '" data-slug="' + esc(a.slug) + '"' + (sp === 'all' ? ' data-all="1"' : sp === 'settings' ? ' data-set="1"' : '') + '>' +
     (ic ? '<div class="ic all">' + ic + '</div>' : '<div class="ic"><img src="/api/icon/' + encodeURIComponent(a.slug) + '"></div>') +
     '<div class="nm">' + esc(special(a) || a.label) + '</div></div>';
@@ -475,6 +475,7 @@ function settingRows() {
   ];
   if (c.weather.source !== 'off') rows.push({ k: 'unit', opts: ['c', 'f'], val: c.weather.unit, fmt: function (v) { return v === 'f' ? '°F' : '°C'; } });
   rows.push({ k: 'labels', bool: true, val: c.labels });
+  rows.push({ k: 'live', bool: true, val: c.liveTile });
   rows.push({ k: 'inputs', bool: true, val: c.rows.inputs });
   if (c.rows.inputs) rows.push({ k: 'connectedOnly', bool: true, val: c.inputs.connectedOnly });
   if (c.hasCards) rows.push({ k: 'ha', bool: true, val: c.rows.ha });
@@ -514,6 +515,7 @@ function changeSetting(dir) {
   else if (r.k === 'darkening') { c.darkening = v; P.darkening = v; $('shade').style.opacity = v / 100; }
   else if (r.k === 'wsrc' || r.k === 'unit') { c.weather[r.k === 'wsrc' ? 'source' : 'unit'] = v; P.weather = P.weather || {}; P.weather[r.k === 'wsrc' ? 'source' : 'unit'] = v; }
   else if (r.k === 'labels') { c.labels = v; P.labels = v; document.body.classList.toggle('nolabels', !v); }
+  else if (r.k === 'live') { c.liveTile = v; P.liveTile = v; }
   else if (r.k === 'inputs' || r.k === 'ha') { c.rows[r.k] = v; P.rows = P.rows || {}; P.rows[r.k] = v; }
   else if (r.k === 'connectedOnly') { c.inputs.connectedOnly = v; P.inputs = { connectedOnly: v }; }
   else if (r.k === 'idle') { c.idleMinutes = v; P.idleMinutes = v; }

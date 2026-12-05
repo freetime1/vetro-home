@@ -48,6 +48,8 @@ var DEFAULTS = {
     rows: { apps: true, inputs: true, ha: false },
     inputs: { connectedOnly: true, hideTv: false },
     labels: true,
+    // a TV tile in the app row that opens live TV, there even when the inputs row is shown
+    liveTile: true,
     hidden: [],
     // the Home row as arranged on the TV: its order, and apps added to it from All apps
     order: [],
@@ -131,6 +133,7 @@ function cleanConfig(p, old) {
     if (p.rows) ['apps', 'inputs', 'ha'].forEach(function (k) { if (typeof p.rows[k] === 'boolean') c.rows[k] = p.rows[k]; });
     if (p.inputs) ['connectedOnly', 'hideTv'].forEach(function (k) { if (typeof p.inputs[k] === 'boolean') c.inputs[k] = p.inputs[k]; });
     if (typeof p.labels === 'boolean') c.labels = p.labels;
+    if (typeof p.liveTile === 'boolean') c.liveTile = p.liveTile;
     if (Array.isArray(p.hidden)) c.hidden = p.hidden.filter(function (s) { return SLUG_RE.test(s); }).slice(0, 100);
     if (Array.isArray(p.order)) c.order = p.order.filter(function (s, i, a) { return SLUG_RE.test(s) && a.indexOf(s) === i; }).slice(0, 200);
     if (Array.isArray(p.added)) c.added = p.added.filter(function (s, i, a) { return SLUG_RE.test(s) && a.indexOf(s) === i; }).slice(0, 100);
@@ -233,10 +236,14 @@ module.exports = function (ctx) {
     // launcher's own pills (key:, panel:) are left out: inputs have their own row. Without the list, the installed apps.
     function appRow() { return baseRow().then(arrange).then(lockTag); }
     // The Home row as the TV shows it: the All apps and Settings tiles are entries of the row too, first unless moved.
-    var ALL_SLUG = 'vh-all', SET_SLUG = 'vh-settings';
+    var ALL_SLUG = 'vh-all', SET_SLUG = 'vh-settings', LIVE_SLUG = 'vh-live';
+    function specials() {
+        return [{ slug: ALL_SLUG, label: 'All apps', special: 'all' }, { slug: SET_SLUG, label: 'Settings', special: 'settings' }]
+            .concat(cfg.liveTile ? [{ slug: LIVE_SLUG, label: 'TV', special: 'live' }] : []);
+    }
     function homeRow() {
         return baseRow().then(function (r) {
-            r.apps = [{ slug: ALL_SLUG, label: 'All apps', special: 'all' }, { slug: SET_SLUG, label: 'Settings', special: 'settings' }].concat(r.apps);
+            r.apps = specials().concat(r.apps);
             return r;
         }).then(arrange).then(lockTag);
     }
@@ -299,10 +306,11 @@ module.exports = function (ctx) {
     function allAppsForPage() {
         return Promise.all([allApps(), homeRow(), rawInventory().catch(function () { return null; })]).then(function (r) {
             var home = r[1].apps.filter(shownIn(cfg.hidden || [])).map(function (a) { return a.slug; });
-            // Settings and Samsung's own Home sit in the grid too, so either can come back once taken off the Home
+            // Settings, the TV tile and Samsung's own Home sit in the grid too, so each can come back once taken off the Home
             var have = r[0].map(function (a) { return a.slug; });
             var extra = r[1].apps.filter(function (a) { return isStockHome(a) && have.indexOf(a.slug) < 0; });
-            return [{ slug: SET_SLUG, label: 'Settings', special: 'settings', inHome: home.indexOf(SET_SLUG) >= 0, removable: false }].concat(extra.concat(r[0]).map(function (a) {
+            var own = specials().filter(function (a) { return a.slug !== ALL_SLUG; }).map(function (a) { return { slug: a.slug, label: a.label, special: a.special, inHome: home.indexOf(a.slug) >= 0, removable: false }; });
+            return own.concat(extra.concat(r[0]).map(function (a) {
                 return { slug: a.slug, label: a.label, inHome: home.indexOf(a.slug) >= 0, locked: isLocked(a) || undefined, removable: !!(r[2] && a.appId && removable(r[2], a.appId)) };
             }));
         });
@@ -333,7 +341,7 @@ module.exports = function (ctx) {
                 return { ok: true };
             });
         }
-        if (p.op === 'add' && slug === SET_SLUG) {
+        if (p.op === 'add' && (slug === SET_SLUG || slug === LIVE_SLUG)) {
             save(cleanConfig({ hidden: keepOnly(c.hidden, slug) }, cfg));
             return Promise.resolve({ ok: true });
         }
@@ -376,7 +384,7 @@ module.exports = function (ctx) {
             darkening: cfg.darkening, idleMinutes: cfg.idleMinutes, labels: cfg.labels,
             weather: { source: cfg.weather.source, unit: cfg.weather.unit },
             weatherSources: ['internet'].concat(cfg.weather.entity && cfg.ha.token ? ['ha'] : []).concat(['off']),
-            rows: { inputs: cfg.rows.inputs, ha: cfg.rows.ha }, hasCards: cfg.cards.length > 0 && !!cfg.ha.token,
+            rows: { inputs: cfg.rows.inputs, ha: cfg.rows.ha }, hasCards: cfg.cards.length > 0 && !!cfg.ha.token, liveTile: cfg.liveTile,
             inputs: { connectedOnly: cfg.inputs.connectedOnly }
         };
     }
@@ -386,6 +394,7 @@ module.exports = function (ctx) {
         if (p.darkening !== undefined) q.darkening = p.darkening;
         if (p.idleMinutes !== undefined) q.idleMinutes = p.idleMinutes;
         if (typeof p.labels === 'boolean') q.labels = p.labels;
+        if (typeof p.liveTile === 'boolean') q.liveTile = p.liveTile;
         if (p.weather) q.weather = { source: p.weather.source, unit: p.weather.unit };
         if (p.rows) q.rows = { inputs: p.rows.inputs, ha: p.rows.ha };      // the apps row stays: these settings live on it
         if (p.inputs) q.inputs = { connectedOnly: p.inputs.connectedOnly };
@@ -453,6 +462,13 @@ module.exports = function (ctx) {
                 if (r2.status >= 300 || d.ok === false) throw new Error(d.error || ('Input change failed (' + r2.status + ')'));
             });
         }).then(showViewer).then(function () { return { ok: true }; });
+    }
+    // The TV tile: the live TV input as Vetro lists it (the aerial, sourceType 0 when Vetro does not say).
+    function openLive() {
+        return request(vetro('/inputs'), { timeout: 8000 }).then(function (r) {
+            var tv = ((jsonOf(r) || {}).items || []).filter(function (i) { return i && i.family === 'tv' && typeof i.sourceType === 'number'; })[0];
+            return openSource(tv ? tv.sourceType : 0);
+        });
     }
     function iconFor(slug, res) {
         return findEntry(slug).then(function (e) {
@@ -748,7 +764,8 @@ module.exports = function (ctx) {
         }
         if (req.method === 'POST' && url === '/api/open') return readJson(req, 4096, function (e, p) {
             if (e) return json(res, { error: e.message }, 400);
-            var job = typeof p.sourceType === 'number' ? openSource(p.sourceType) : (SLUG_RE.test(p.slug || '') ? openSlug(p.slug) : Promise.reject(new Error('Nothing to open')));
+            var job = typeof p.sourceType === 'number' ? openSource(p.sourceType) : p.slug === LIVE_SLUG ? openLive() :
+                (SLUG_RE.test(p.slug || '') ? openSlug(p.slug) : Promise.reject(new Error('Nothing to open')));
             job.then(function (d) { json(res, d); }, function (x) { json(res, { ok: false, error: x.message }, 409); });
         });
         if (req.method === 'GET' && url === '/api/settings') return json(res, tvSettings());
