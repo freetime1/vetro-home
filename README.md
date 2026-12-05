@@ -54,9 +54,11 @@ You need a Samsung TV with Vetro. Vetro Home was tested with Vetro 0.7.3 on Tize
 1. Install the Shard. In Vetro's dashboard, Vetro Shards → Load plugin catalog → Vetro Home, then switch it on.
    Or install `vetro-home-<version>.vplugin` from the [releases](https://github.com/itsjustdeepred/vetro-home/releases)
    (Developer mode in Vetro Shards).
-2. Install the TV app. Download `VetroHome.wgt` from the releases and install it with
-   [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) or any tool that signs and installs a `.wgt`. It is a page
-   of a few lines that waits for the Shard and opens the Home; it never needs to be installed again when the Home changes.
+2. Install the TV app. Vetro Home is in the [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) catalog, under
+   Home screens & ambient: install it from Apps2Samsung on your computer or phone, or from
+   [TV-Store](https://github.com/Apps2Samsung/TV-Store) on the TV itself. Or download `VetroHome.wgt` from the releases and
+   install it with any tool that signs and installs a `.wgt`. It is a page of a few lines that waits for the Shard and
+   opens the Home; it never needs to be installed again when the Home changes.
 3. Make it the Home. In Vetro's dashboard, open Launcher, turn on Custom launcher and choose Vetro Home as its app. The Home key now opens it.
 4. Set it up. Open the Home tab under Vetro Shards: choose the place for the weather, connect Home Assistant if
    you use it, and pick a wallpaper.

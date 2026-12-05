@@ -4,7 +4,7 @@ A Home screen for the Home key, in the style of [Glasshouse](https://github.com/
 a large clock, the weather and up to four Home Assistant values at the top, then rows of apps and inputs (and, if you
 want them, Home Assistant cards) over a wallpaper that changes with the time of day.
 
-The Shard serves the Home page; a small TV app (`VetroHome.wgt`, from the
+The Shard serves the Home page; a small TV app (`VetroHome.wgt`, in the Apps2Samsung catalog and TV-Store, or from the
 [project's releases](https://github.com/itsjustdeepred/vetro-home/releases)) opens it, and Vetro starts that app when
 the Home key is pressed (Vetro → Launcher → Custom launcher). Setup is described in the
 [project's README](https://github.com/itsjustdeepred/vetro-home#install). Its settings are the **Home** tab under Vetro Shards.
