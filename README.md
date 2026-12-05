@@ -37,7 +37,7 @@ The wallpaper has four pictures, for morning, afternoon, evening and night: a se
 [glasshouse-wallpapers](https://github.com/rorygallagher2024/glasshouse-wallpapers), your own pictures, or none. A
 darkening setting and a soft shade keep the text readable. After a few minutes without the remote, only the clock stays.
 
-The Home speaks English, or Italian when the TV is set to Italian.
+The Home follows the TV's language: English, Italian, Spanish, French, Portuguese or German (English for any other).
 
 ## Settings
 

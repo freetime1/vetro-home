@@ -505,7 +505,15 @@ module.exports = function (ctx) {
         en: { on: 'On', off: 'Off', onF: 'On', offF: 'Off', na: 'Unavailable', open: 'Open', closed: 'Closed', opening: 'Opening', closing: 'Closing',
             heat: 'Heat', cool: 'Cool', auto: 'Auto', dry: 'Dry', fan_only: 'Fan', now: 'Now', scene: 'Scene', script: 'Script', locked: 'Locked', unlocked: 'Unlocked', jammed: 'Jammed' },
         it: { on: 'Acceso', off: 'Spento', onF: 'Accesa', offF: 'Spenta', na: 'Non disponibile', open: 'Aperta', closed: 'Chiusa', opening: 'In apertura', closing: 'In chiusura',
-            heat: 'Caldo', cool: 'Freddo', auto: 'Auto', dry: 'Deumidifica', fan_only: 'Ventola', now: 'Ora', scene: 'Scena', script: 'Script', locked: 'Chiusa', unlocked: 'Aperta', jammed: 'Bloccata' }
+            heat: 'Caldo', cool: 'Freddo', auto: 'Auto', dry: 'Deumidifica', fan_only: 'Ventola', now: 'Ora', scene: 'Scena', script: 'Script', locked: 'Chiusa', unlocked: 'Aperta', jammed: 'Bloccata' },
+        es: { on: 'Encendido', off: 'Apagado', onF: 'Encendida', offF: 'Apagada', na: 'No disponible', open: 'Abierta', closed: 'Cerrada', opening: 'Abriendo', closing: 'Cerrando',
+            heat: 'Calor', cool: 'Frío', auto: 'Auto', dry: 'Deshumidificar', fan_only: 'Ventilador', now: 'Ahora', scene: 'Escena', script: 'Script', locked: 'Cerrada', unlocked: 'Abierta', jammed: 'Atascada' },
+        fr: { on: 'Allumé', off: 'Éteint', onF: 'Allumée', offF: 'Éteinte', na: 'Indisponible', open: 'Ouverte', closed: 'Fermée', opening: 'Ouverture', closing: 'Fermeture',
+            heat: 'Chauffage', cool: 'Froid', auto: 'Auto', dry: 'Déshumidif.', fan_only: 'Ventilation', now: 'Maintenant', scene: 'Scène', script: 'Script', locked: 'Verrouillée', unlocked: 'Déverrouillée', jammed: 'Bloquée' },
+        pt: { on: 'Ligado', off: 'Desligado', onF: 'Ligada', offF: 'Desligada', na: 'Indisponível', open: 'Aberta', closed: 'Fechada', opening: 'A abrir', closing: 'A fechar',
+            heat: 'Aquecer', cool: 'Arrefecer', auto: 'Auto', dry: 'Desumidificar', fan_only: 'Ventilação', now: 'Agora', scene: 'Cena', script: 'Script', locked: 'Trancada', unlocked: 'Destrancada', jammed: 'Encravada' },
+        de: { on: 'An', off: 'Aus', onF: 'An', offF: 'Aus', na: 'Nicht verfügbar', open: 'Offen', closed: 'Geschlossen', opening: 'Öffnet', closing: 'Schließt',
+            heat: 'Heizen', cool: 'Kühlen', auto: 'Auto', dry: 'Entfeuchten', fan_only: 'Lüfter', now: 'Jetzt', scene: 'Szene', script: 'Skript', locked: 'Verriegelt', unlocked: 'Entriegelt', jammed: 'Blockiert' }
     };
     var W = WORDS.en, DEC = '.';
     function setLang(l) { l = String(l || '').slice(0, 2).toLowerCase(); W = WORDS[l] || WORDS.en; DEC = l === 'en' || !WORDS[l] ? '.' : ','; }
