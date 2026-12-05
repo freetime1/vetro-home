@@ -1,0 +1,5 @@
+dist/
+dev/demo/
+dev/*.log
+local.env
+node_modules/

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://itsjustdeepred.github.io/VetroHome" version="0.1.3" viewmodes="maximized">
+    <tizen:application id="VHomeTV001.VetroHome" package="VHomeTV001" required_version="3.0"/>
+    <author>itsjustdeepred</author>
+    <content src="index.html"/>
+    <access origin="http://127.0.0.1:8131" subdomains="false"/>
+    <access origin="http://localhost:8131" subdomains="false"/>
+    <feature name="http://tizen.org/feature/screen.size.all"/>
+    <icon src="icon.png"/>
+    <name>Vetro Home</name>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+    <access origin="*" subdomains="true"/>
+    <tizen:allow-navigation>*</tizen:allow-navigation>
+</widget>
