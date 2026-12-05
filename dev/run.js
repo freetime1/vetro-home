@@ -22,6 +22,10 @@ http.createServer((req, res) => {
   const u = req.url, m = /slug=([a-z0-9_-]+)/.exec(u);
   if (u.startsWith('/plugins/launcher/api/icon') && m && fs.existsSync(path.join(icons, m[1] + '.png'))) return send(res, 200, fs.readFileSync(path.join(icons, m[1] + '.png')), 'image/png');
   if (u === '/inputs' && req.method === 'GET') return send(res, 200, inputs);
+  // the inventory says which packages may go; two made-up ones can
+  if (u === '/apps' && req.method === 'GET') return send(res, 200, { apps: fs.readFileSync(path.join(__dirname, 'demo/share/vetro-dock-allapps.tsv'), 'utf8').split('\n').filter(Boolean)
+    .map(l => l.split('\t')[2]).map(id => ({ appId: id, packageId: id, name: id, show: true, system: false, removable: /games|fitness/.test(id), protected: false })) });
+  if (u === '/components/action' && req.method === 'POST') { let b = ''; req.on('data', c => b += c); req.on('end', () => { console.log('[vetro]', u, b); setTimeout(() => send(res, 200, { ok: true, verified: true }), 1500); }); return; }
   if (req.method === 'POST') { let b = ''; req.on('data', c => b += c); req.on('end', () => { console.log('[vetro]', u, b); send(res, 200, { ok: true }); }); return; }
   send(res, 404, {});
 }).listen(18099, '127.0.0.1');
