@@ -21,9 +21,13 @@ label: power from the solar panels, a battery, an outdoor temperature, whether t
 
 Under them come the rows. The apps are the app row of Samsung's Home, in your order, as Vetro's launcher reads it;
 an All apps tile opens every installed app, a gear tile the quick settings and a TV tile live TV (it can be turned off
-in the settings). Hold OK on a tile to move it along the
-row or take it off Home (the All apps tile always stays; Settings and Samsung's own Home can come back from All apps); in All apps, hold OK to add an app to Home or to uninstall it, when the TV lets that package
-go (a second OK confirms). The inputs are Live TV and the HDMI ports, with the
+in the settings). Hold OK on a tile to move it along the row or take it off Home (the All apps tile always stays;
+Settings and Samsung's own Home can come back from All apps).
+
+All apps starts from the list Vetro's launcher keeps and checks it against what is on the TV now: an app installed
+since then is there without setting the launcher up again, and one that was uninstalled is gone. Samsung's own store
+is listed too, as Samsung Apps, next to TV-Store, so apps can be installed from either. Hold OK on an app to add it to
+Home or to uninstall it, when the TV lets that package go (a second OK confirms). The inputs are Live TV and the HDMI ports, with the
 name each device gives itself over HDMI-CEC and an icon for its kind (streaming box, games console, sound bar, disc
 player, computer); empty ports can be left out. A third row of Home Assistant cards is off unless you want it: lights,
 switches, covers, climate, fans, scenes and scripts, where OK switches a card and holding OK adjusts it with left/right
