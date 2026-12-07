@@ -112,6 +112,8 @@ body.allon #ui{visibility:hidden}
 #gt{position:relative;display:flex;flex-wrap:wrap;gap:6px 10px;padding:10px 0;transition:transform .3s}
 #all h1 b{font-weight:300}
 #credit{position:absolute;right:112px;bottom:12px;font-size:16px;font-weight:300;opacity:.45}
+#photoCredit{position:absolute;left:112px;bottom:12px;font-size:16px;color:#d9d3ca}
+#photoCredit a{color:inherit;text-decoration:underline}
 body.idle #credit{opacity:0}
 #grid .app{margin-right:0}
 

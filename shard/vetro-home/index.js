@@ -7,7 +7,7 @@
 //   GET  /api/icon/<slug>   an app's icon            POST /api/open          {slug} or {sourceType}
 //   GET  /api/ha            weather, values, cards   POST /api/ha/act        {entity, op: toggle|up|down}
 // And inside Vetro (/plugins/vetro-home/api/<sub>, behind Vetro's own sign-in): ui, config, entities, test, values, geocode,
-// apps, icon, wallset, wall, upload.
+// apps, icon, wallset, wall, upload, unsplash.
 //
 // The weather comes from Open-Meteo (open-meteo.com, no key, CC BY 4.0) for a place chosen by name, or from a weather entity
 // in Home Assistant. Home Assistant is optional: without it the Home shows the clock, the weather, apps and inputs.
@@ -18,6 +18,7 @@ var fs = require('fs');
 var path = require('path');
 var crypto = require('crypto');
 var os = require('os');
+var urls = require('url');
 
 var SHARE = process.env.VETRO_HOME_SHARE || '/opt/usr/home/owner/share';
 var DATA = path.join(SHARE, 'vetro-home');
@@ -30,6 +31,9 @@ var WALL_SETS = {
     landscape: { base: 'https://raw.githubusercontent.com/rorygallagher2024/glasshouse-wallpapers/v2/', prefix: '' },
     abstract: { base: 'https://raw.githubusercontent.com/rorygallagher2024/glasshouse-wallpapers/v2/', prefix: 'abstract/' }
 };
+var UNSPLASH_API = 'https://api.unsplash.com';
+var UNSPLASH_SITE = 'https://unsplash.com';
+var UNSPLASH_QUERIES = { morning: 'sunrise landscape', afternoon: 'landscape', evening: 'sunset landscape', night: 'night landscape' };
 
 // Open-Meteo's addresses; the local preview points them at a stand-in.
 var METEO = process.env.VETRO_HOME_METEO || 'https://api.open-meteo.com';
@@ -55,6 +59,7 @@ var DEFAULTS = {
     order: [],
     added: [],
     wallpaper: { set: 'landscape', drift: true, crossfade: true },
+    unsplash: { accessKey: '', photos: {} },
     darkening: 100,
     idleMinutes: 5
 };
@@ -138,7 +143,8 @@ function cleanConfig(p, old) {
     if (Array.isArray(p.order)) c.order = p.order.filter(function (s, i, a) { return SLUG_RE.test(s) && a.indexOf(s) === i; }).slice(0, 200);
     if (Array.isArray(p.added)) c.added = p.added.filter(function (s, i, a) { return SLUG_RE.test(s) && a.indexOf(s) === i; }).slice(0, 100);
     if (p.wallpaper) {
-        if (p.wallpaper.set === 'none' || WALL_SETS[p.wallpaper.set] || p.wallpaper.set === 'own') c.wallpaper.set = p.wallpaper.set;
+        var set = p.wallpaper.set;
+        if (set === 'none' || set === 'own' || set === 'landscape' || set === 'abstract' || set === 'unsplash') c.wallpaper.set = set;
         if (typeof p.wallpaper.drift === 'boolean') c.wallpaper.drift = p.wallpaper.drift;
         if (typeof p.wallpaper.crossfade === 'boolean') c.wallpaper.crossfade = p.wallpaper.crossfade;
     }
@@ -183,7 +189,7 @@ function request(url, opts) {
     opts = opts || {};
     return new Promise(function (resolve, reject) {
         var u;
-        try { u = require('url').parse(url); } catch (e) { return reject(e); }
+        try { u = urls.parse(url); } catch (e) { return reject(e); }
         var mod = u.protocol === 'https:' ? https : http;
         var body = opts.body === undefined ? null : (Buffer.isBuffer(opts.body) ? opts.body : buf(typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body)));
         var headers = opts.headers || {};
@@ -202,11 +208,32 @@ function request(url, opts) {
 }
 function jsonOf(r) { try { return JSON.parse(r.body.toString('utf8')); } catch (e) { return null; } }
 
+function unsplashUrl(value, host, params) {
+    if (typeof value !== 'string') return null;
+    var u;
+    try { u = urls.parse(value, true); } catch (e) { return null; }
+    if (u.protocol !== 'https:' || u.host !== host || u.auth) return null;
+    if (!params) return u.href;
+    Object.keys(params).forEach(function (k) { u.query[k] = params[k]; });
+    u.search = null;
+    return urls.format(u);
+}
+function unsplashRequest(url, key) {
+    return request(url, { headers: { authorization: 'Client-ID ' + key, 'accept-version': 'v1' }, timeout: 8000, max: 1048576 })
+        .then(function (r) {
+            if (r.status === 401) throw new Error('Unsplash rejected the access key.');
+            if (r.status === 429 || (r.status === 403 && r.headers['x-ratelimit-remaining'] === '0')) throw new Error('Unsplash rate limit reached. Try again later.');
+            if (r.status !== 200) throw new Error('Unsplash returned HTTP ' + r.status + '.');
+            return jsonOf(r);
+        }, function () { throw new Error('Could not reach Unsplash from the TV.'); });
+}
+
 // --- the plugin ---------------------------------------------------------------------------------------------------
 
 module.exports = function (ctx) {
-    var server = null, listening = false, lastError = null, lastPing = null, recent = [], haCache = null, haAt = 0, haPending = null, wallJob = null;
+    var server = null, listening = false, lastError = null, lastPing = null, recent = [], haCache = null, haAt = 0, haPending = null, wallJobs = {};
     var cfg = merge(DEFAULTS, safeConfig());
+    var unsplashJob = null, unsplashCandidates = {};
 
     function safeConfig() {
         var c;
@@ -216,7 +243,7 @@ module.exports = function (ctx) {
         if (c.weather && c.weather.entity && !c.weather.source) c.weather.source = 'ha';
         return c;
     }
-    function save(c) { cfg = c; ctx.config.set(c); }
+    function save(c) { ctx.config.set(c); cfg = c; }
     function file(name) { return path.join(__dirname, name); }   // the Shard's own files (ctx.dir may be elsewhere)
     function vetro(p) { return 'http://127.0.0.1:' + cfg.vetroPort + p; }
     function mkdirs(d) { if (!fs.existsSync(d)) { mkdirs(path.dirname(d)); fs.mkdirSync(d); } }
@@ -403,9 +430,10 @@ module.exports = function (ctx) {
     // The quick settings on the TV itself: only what a remote can change in a second. The address, the token, the place
     // and the entities stay on the page inside Vetro.
     function tvSettings() {
+        var showUnsplash = cfg.unsplash.accessKey || cfg.wallpaper.set === 'unsplash';
         return {
             wallpaper: { set: cfg.wallpaper.set, drift: cfg.wallpaper.drift, crossfade: cfg.wallpaper.crossfade },
-            sets: ['landscape', 'abstract'].concat(ownWalls().length ? ['own'] : []).concat(['none']),
+            sets: ['landscape', 'abstract'].concat(showUnsplash ? ['unsplash'] : [], ownWalls().length ? ['own'] : [], ['none']),
             darkening: cfg.darkening, idleMinutes: cfg.idleMinutes, labels: cfg.labels,
             weather: { source: cfg.weather.source, unit: cfg.weather.unit },
             weatherSources: ['internet'].concat(cfg.weather.entity && cfg.ha.token ? ['ha'] : []).concat(['off']),
@@ -703,12 +731,124 @@ module.exports = function (ctx) {
 
     // --- wallpapers ---
 
+    function unsplashPhoto(slot, photo) {
+        photo = photo || {};
+        var utm = { utm_source: 'vetro_home', utm_medium: 'referral' };
+        var image = unsplashUrl(photo.urls && photo.urls.raw, 'images.unsplash.com', { w: 1920, auto: 'format', q: 85 });
+        var profile = unsplashUrl(photo.user && photo.user.links && photo.user.links.html, 'unsplash.com', utm);
+        var download = unsplashUrl(photo.links && photo.links.download_location, 'api.unsplash.com');
+        var name = str(photo.user && photo.user.name, 120);
+        if (!image || !profile || !download || !name || !/^\/photos\/[^/]+\/download$/.test(urls.parse(download).pathname)) return null;
+        return {
+            slot: slot, download: download,
+            wallpaper: { image: image, name: name, profile: profile, source: unsplashUrl(UNSPLASH_SITE + '/', 'unsplash.com', utm) }
+        };
+    }
+
+    function findUnsplashPhoto(slot, key) {
+        var query = encodeURIComponent(UNSPLASH_QUERIES[slot]);
+        return unsplashRequest(UNSPLASH_API + '/photos/random?orientation=landscape&content_filter=high&query=' + query, key)
+            .then(function (data) {
+                var photo = unsplashPhoto(slot, data);
+                if (!photo) throw new Error('Unsplash did not return a usable photo.');
+                return photo;
+            });
+    }
+
+    function searchUnsplash(slot, query, page, key) {
+        query = buf(str(query, 100).trim()).toString('utf8') || UNSPLASH_QUERIES[slot];
+        page = clampInt(page, 1, 1000, 1);
+        var perPage = 8;
+        var url = UNSPLASH_API + '/search/photos?per_page=' + perPage + '&orientation=landscape&content_filter=high&page=' + page +
+            '&query=' + encodeURIComponent(query);
+        return unsplashRequest(url, key).then(function (data) {
+            if (!data || !Array.isArray(data.results)) throw new Error('Unsplash returned an unexpected response.');
+            var candidates = {}, photos = [];
+            data.results.slice(0, perPage).forEach(function (item) {
+                var photo = unsplashPhoto(slot, item);
+                if (!photo) return;
+                var token = crypto.randomBytes(16).toString('hex');
+                candidates[token] = photo;
+                photos.push({
+                    token: token, slot: slot, wallpaper: photo.wallpaper,
+                    thumbnail: unsplashUrl(item.urls.small, 'images.unsplash.com') || photo.wallpaper.image,
+                    description: str(item.alt_description, 160) || 'Photo by ' + photo.wallpaper.name
+                });
+            });
+            unsplashCandidates[slot] = candidates;
+            return { slot: slot, query: query, page: page, pages: clampInt(data.total_pages, 0, 1000, 0), photos: photos };
+        });
+    }
+
+    function saveUnsplashPhotos(photos, key) {
+        return photos.reduce(function (job, photo) {
+            return job.then(function () { return unsplashRequest(photo.download, key); });
+        }, Promise.resolve()).then(function () {
+            var next = clone(cfg);
+            photos.forEach(function (photo) { next.unsplash.photos[photo.slot] = photo.wallpaper; });
+            save(next);
+            photos.forEach(function (photo) { delete unsplashCandidates[photo.slot]; });
+        });
+    }
+
+    function changeUnsplash(p) {
+        if (unsplashJob) return Promise.reject(new Error('An Unsplash request is already in progress.'));
+        var key = cfg.unsplash.accessKey, job;
+        if (p.action === 'save') {
+            key = typeof p.accessKey === 'string' ? p.accessKey.trim() : '';
+            if (!/^[A-Za-z0-9_-]{1,200}$/.test(key)) return Promise.reject(new Error('Enter a valid Unsplash Access Key.'));
+            job = unsplashRequest(UNSPLASH_API + '/photos?per_page=1', key).then(function (photos) {
+                if (!Array.isArray(photos)) throw new Error('Unsplash returned an unexpected response.');
+                var next = clone(cfg);
+                next.unsplash.accessKey = key;
+                save(next);
+                unsplashCandidates = {};
+            });
+        } else if (p.action === 'clear') {
+            job = Promise.resolve().then(function () {
+                var next = clone(cfg);
+                next.unsplash = clone(DEFAULTS.unsplash);
+                if (next.wallpaper.set === 'unsplash') next.wallpaper.set = 'landscape';
+                save(next);
+                unsplashCandidates = {};
+            });
+        } else {
+            if (!key) return Promise.reject(new Error('Save your Unsplash Access Key first.'));
+            if (p.action === 'randomize') {
+                var uploaded = ownWalls();
+                var slots = SLOTS.filter(function (slot) { return uploaded.indexOf(slot) < 0; });
+                if (!slots.length) return Promise.reject(new Error('Reset an uploaded picture to make room for an Unsplash wallpaper.'));
+                job = Promise.all(slots.map(function (slot) { return findUnsplashPhoto(slot, key); }))
+                    .then(function (photos) { return saveUnsplashPhotos(photos, key); });
+            } else if (p.action === 'search') {
+                if (SLOTS.indexOf(p.slot) < 0) return Promise.reject(new Error('Unknown wallpaper slot.'));
+                job = searchUnsplash(p.slot, p.query, p.page, key);
+            } else if (p.action === 'apply') {
+                if (SLOTS.indexOf(p.slot) < 0) return Promise.reject(new Error('Unknown wallpaper slot.'));
+                var candidates = unsplashCandidates[p.slot];
+                var photo = candidates && typeof p.token === 'string' && /^[a-f0-9]{32}$/.test(p.token) && candidates[p.token];
+                if (!photo) return Promise.reject(new Error('Search for the photo again to use it as wallpaper.'));
+                job = saveUnsplashPhotos([photo], key);
+            } else return Promise.reject(new Error('Unknown Unsplash action.'));
+        }
+        unsplashJob = always(job, function () { unsplashJob = null; });
+        return unsplashJob;
+    }
+
     function wallFile(slot) {
-        var own = path.join(WALLS, 'own-' + slot + '.jpg'), set = path.join(WALLS, cfg.wallpaper.set + '-' + slot + '.jpg');
+        var own = path.join(WALLS, 'own-' + slot + '.jpg');
         if (cfg.wallpaper.set === 'none') return null;
         if (fs.existsSync(own)) return own;          // an uploaded picture wins over the set, for its slot
+        var set = path.join(WALLS, (cfg.wallpaper.set === 'unsplash' ? 'landscape' : cfg.wallpaper.set) + '-' + slot + '.jpg');
         if (fs.existsSync(set)) return set;
         return null;
+    }
+    function remoteWalls() {
+        var photos = {};
+        if (cfg.wallpaper.set === 'unsplash' && cfg.unsplash.accessKey) SLOTS.forEach(function (slot) {
+            if (cfg.unsplash.photos[slot] && !fs.existsSync(path.join(WALLS, 'own-' + slot + '.jpg'))) photos[slot] = cfg.unsplash.photos[slot];
+        });
+        return photos;
     }
     function wallVersions() {
         var v = {};
@@ -716,12 +856,13 @@ module.exports = function (ctx) {
         return v;
     }
     function ownWalls() { return SLOTS.filter(function (s) { return fs.existsSync(path.join(WALLS, 'own-' + s + '.jpg')); }); }
+    function wallStatus() { return { set: cfg.wallpaper.set, walls: wallVersions(), remote: remoteWalls(), own: ownWalls() }; }
     function downloadSet(name) {
         var set = WALL_SETS[name];
-        if (!set) return Promise.reject(new Error('Unknown set'));
-        if (wallJob) return wallJob;
+        if (name !== 'landscape' && name !== 'abstract') return Promise.reject(new Error('Unknown set'));
+        if (wallJobs[name]) return wallJobs[name];
         mkdirs(WALLS);
-        wallJob = request(set.base + 'SHA256SUMS', { timeout: 15000 }).then(function (r) {
+        var job = request(set.base + 'SHA256SUMS', { timeout: 15000 }).then(function (r) {
             if (r.status !== 200) throw new Error('Checksums not found (' + r.status + ')');
             var sums = {};
             r.body.toString('utf8').split('\n').forEach(function (l) { var m = /^([0-9a-f]{64})\s+\*?(\S+)$/.exec(l.trim()); if (m) sums[m[2]] = m[1]; });
@@ -737,8 +878,8 @@ module.exports = function (ctx) {
                 });
             }, Promise.resolve());
         }).then(function () { return { ok: true }; });
-        wallJob = always(wallJob, function () { wallJob = null; });
-        return wallJob;
+        wallJobs[name] = always(job, function () { delete wallJobs[name]; });
+        return wallJobs[name];
     }
     function saveUpload(slot, b64) {
         if (SLOTS.indexOf(slot) < 0) throw new Error('Unknown slot');
@@ -757,7 +898,7 @@ module.exports = function (ctx) {
             var hidden = cfg.hidden || [];
             return {
                 build: BUILD, labels: cfg.labels, rows: cfg.rows, darkening: cfg.darkening, idleMinutes: cfg.idleMinutes,
-                wallpaper: { drift: cfg.wallpaper.drift, crossfade: cfg.wallpaper.crossfade, versions: wallVersions() },
+                wallpaper: { drift: cfg.wallpaper.drift, crossfade: cfg.wallpaper.crossfade, versions: wallVersions(), remote: remoteWalls() },
                 apps: r[0].apps.filter(shownIn(hidden)), appsFrom: r[0].from || null,
                 appsShown: r[0].apps.filter(function (a) { return !a.special && shownIn(hidden)(a); }).length, appsTotal: r[0].apps.filter(function (a) { return !a.special; }).length,
                 inputs: r[1].items, currentSource: r[1].current, haCards: cfg.rows.ha && cfg.cards.length > 0
@@ -844,6 +985,7 @@ module.exports = function (ctx) {
         var c = clone(cfg);
         c.ha.hasToken = !!cfg.ha.token;
         delete c.ha.token;
+        c.unsplash = { hasKey: !!cfg.unsplash.accessKey };
         return c;
     }
     function entities() {
@@ -857,11 +999,16 @@ module.exports = function (ctx) {
 
     return {
         start: function () { cfg = merge(DEFAULTS, safeConfig()); startServer(); },
-        stop: function () { stopServer(); },
+        stop: function () { unsplashCandidates = {}; stopServer(); },
         status: function () { return { port: cfg.port, listening: listening, error: lastError, lastPing: lastPing, recent: recent, ha: !!cfg.ha.token, wallpaper: cfg.wallpaper.set }; },
         route: function (req, res, sub) {
             if (sub === 'ui' && req.method === 'GET') { fs.readFile(file('ui.html'), function (e, d) { e ? send(res, 500, 'text/plain', 'missing') : send(res, 200, 'text/html; charset=utf-8', d); }); return true; }
-            if (sub === 'config' && req.method === 'GET') { json(res, { config: publicConfig(), status: { listening: listening, error: lastError, walls: wallVersions(), own: ownWalls() } }); return true; }
+            if (sub === 'config' && req.method === 'GET') {
+                var status = wallStatus();
+                status.listening = listening; status.error = lastError;
+                json(res, { config: publicConfig(), status: status });
+                return true;
+            }
             if (sub === 'config' && req.method === 'POST') {
                 readJson(req, 65536, function (e, p) {
                     if (e) return json(res, { ok: false, error: e.message }, 400);
@@ -919,14 +1066,24 @@ module.exports = function (ctx) {
                 return true;
             }
             if (sub === 'apps' && req.method === 'GET') { appRow().then(function (d) { json(res, d); }, function (e) { json(res, { apps: [], error: e.message }); }); return true; }
+            if (sub === 'unsplash' && req.method === 'POST') {
+                readJson(req, 4096, function (e, p) {
+                    if (e) return json(res, { error: e.message }, 400);
+                    changeUnsplash(p || {}).then(function (search) {
+                        json(res, { config: publicConfig().unsplash, status: wallStatus(), search: search });
+                    }, function (x) { json(res, { error: x.message }, 502); });
+                });
+                return true;
+            }
             if (sub === 'wallset' && req.method === 'POST') {
                 readJson(req, 4096, function (e, p) {
                     if (e) return json(res, { ok: false, error: e.message }, 400);
                     var name = p && p.set;
-                    var next = cleanConfig({ wallpaper: { set: name } }, cfg);
-                    save(next);
-                    if (!WALL_SETS[name]) return json(res, { ok: true, walls: wallVersions(), own: ownWalls() });
-                    downloadSet(name).then(function () { json(res, { ok: true, walls: wallVersions(), own: ownWalls() }); }, function (x) { json(res, { ok: false, error: x.message }, 502); });
+                    var ready = name === 'landscape' || name === 'abstract' ? downloadSet(name) : Promise.resolve();
+                    ready.then(function () {
+                        save(cleanConfig({ wallpaper: { set: name } }, cfg));
+                        json(res, wallStatus());
+                    }).catch(function (x) { json(res, { error: x.message }, 502); });
                 });
                 return true;
             }
@@ -940,7 +1097,7 @@ module.exports = function (ctx) {
                 readJson(req, 12582912, function (e, p) {
                     if (e) return json(res, { ok: false, error: e.message }, 400);
                     try { saveUpload(p.slot, p.data); } catch (x) { return json(res, { ok: false, error: x.message }, 400); }
-                    json(res, { ok: true, walls: wallVersions(), own: ownWalls() });
+                    json(res, wallStatus());
                 });
                 return true;
             }

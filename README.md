@@ -37,9 +37,9 @@ or CH −/+.
 
 ![All apps](docs/screenshots/all-apps.png)
 
-The wallpaper has four pictures, for morning, afternoon, evening and night: a set from
-[glasshouse-wallpapers](https://github.com/rorygallagher2024/glasshouse-wallpapers), your own pictures, or none. A
-darkening setting and a soft shade keep the text readable. After a few minutes without the remote, only the clock stays.
+The wallpaper has four time slots for morning, afternoon, evening and night. Choose a Glasshouse set, pick photos from
+Unsplash, upload your own pictures, or turn the wallpaper off. A darkening setting and a soft shade keep the text
+readable. After a few minutes without the remote, only the clock stays.
 
 The Home follows the TV's language: English, Italian, Spanish, French, Portuguese or German (English for any other).
 
@@ -57,6 +57,17 @@ the Home dims. The Home Assistant address and token, the place and the entities 
 The weather comes from [Open-Meteo](https://open-meteo.com/) for a place you search by name (no account or key), or
 from a weather entity in Home Assistant. Home Assistant is optional: without it the Home shows the clock, the weather,
 apps and inputs. With it, you pick values and cards from a searchable list that shows each entity's current state.
+
+### Unsplash wallpaper
+
+1. Install and activate Vetro Home, then open **Vetro Shards → Home → Wallpaper** and select **Unsplash**.
+2. Register an application with Unsplash and enter its **Access Key** under **Unsplash**, then select **Save key**.
+   [Unsplash applications](https://unsplash.com/oauth/applications)
+3. Use **Randomize wallpapers** to fill the time slots in one step. To pick a photo for a single slot, choose
+   **Find photo**. Search or browse the gallery, select a photo to preview it, then choose **Use photo**.
+
+Your selections stay in place until you change them. An uploaded picture takes priority for its time slot. Empty slots
+use a cached Landscape picture when available.
 
 ## Install
 
@@ -87,9 +98,11 @@ picture after you choose an input. When you uninstall an app from All apps, it a
 (`/components/action`), with the same rule as Vetro's own page: a user package the TV marks removable, never Vetro
 itself or this Home's app.
 
-It contacts Vetro on 127.0.0.1, Open-Meteo (if the weather comes from the internet), your Home Assistant (if you
-connect it) and raw.githubusercontent.com (only to download a wallpaper set you choose, checked against its
-SHA-256). The Home Assistant token stays in the Shard's settings on the TV.
+It contacts Vetro on 127.0.0.1, Open-Meteo for internet weather, your Home Assistant if connected, and
+raw.githubusercontent.com to download the Glasshouse sets and checksums. With Unsplash configured, the Shard
+contacts the Unsplash API when you save a key, find a photo, or set a photo as wallpaper. The dashboard and TV
+load Unsplash images directly from Unsplash's image CDN. The Home Assistant token and Unsplash Access Key are
+stored in the Shard's settings on the TV.
 
 ## Build and preview
 

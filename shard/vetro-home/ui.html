@@ -81,7 +81,7 @@ h3{font-size:14.5px;margin:18px 0 8px;font-weight:650}
 .app span{max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* wallpaper */
-.sets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .set{border:2px solid var(--border);border-radius:12px;padding:0;overflow:hidden;background:var(--bg);text-align:left}
 .set.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .set .th{height:74px;background:#20242b center/cover}
@@ -89,13 +89,31 @@ h3{font-size:14.5px;margin:18px 0 8px;font-weight:650}
 .set .th.land{background:linear-gradient(180deg,#7d8a98,#2c3a45 60%,#121a20)}
 .set .th.own{background:repeating-linear-gradient(45deg,var(--raised) 0 10px,var(--bg) 10px 20px)}
 .set .th.none{background:radial-gradient(ellipse at 70% 20%,#2a2622,#0b0a09)}
+.set .th.unsplash{background:linear-gradient(150deg,#637c69,#273e43 70%,#1a2731)}
 .set div.n{padding:7px 10px;font-size:13px;font-weight:550}
-.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin-top:10px}
+.slots[hidden]{display:none}
 .slot .th{height:84px;border-radius:10px;background:#20242b center/cover;border:1px solid var(--border)}
 .slot b{display:block;font-size:13px;margin-top:6px}
 .slot small{color:var(--muted);font-size:12px}
 .slot .acts{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
 .slot .acts button{font-size:12px;padding:4px 8px}
+.photoCredit{font-size:12px;color:var(--muted)}
+.photoCredit a,.unsplashHelp a{color:inherit;text-decoration:underline}
+.darkpv .photoCredit{position:absolute;bottom:12px;right:12px;color:#fff;text-align:right}
+#unsplashPicker{margin-top:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px}
+#unsplashPicker h3{margin:0}
+.unsplashSearch{align-items:flex-end;margin-bottom:12px}
+.unsplashSearch .field{margin:0;min-width:140px}
+#unsplashGallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.unsplashResult .photoCredit{overflow-wrap:anywhere}
+.unsplashResult button{display:block;border-radius:8px;overflow:hidden;padding:0;width:100%}
+.unsplashResult img,#unsplashImage{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--raised)}
+#unsplashImage{width:min(100%,640px);border-radius:8px}
+#unsplashPages{margin-top:12px}
+#unsplashPages[hidden]{display:none}
+#unsplashStatus{margin:4px 0 0}
+button:disabled{opacity:.55;cursor:default}
 .darkpv{position:relative;height:150px;border-radius:12px;overflow:hidden;background:#20242b center/cover;margin:10px 0}
 .darkpv .sh{position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.3) 26%,rgba(0,0,0,.58) 48%,rgba(0,0,0,.8) 72%,rgba(0,0,0,.9))}
 .darkpv .t{position:absolute;left:18px;top:14px;color:#f2eee8;font-size:44px;font-weight:300}
@@ -217,9 +235,45 @@ summary{cursor:pointer;color:var(--muted)}
   <h2>Wallpaper</h2>
   <p class="sub">A picture for each time of day, changing by itself.</p>
   <div class="sets" id="sets"></div>
+  <div id="unsplashSettings" hidden>
+    <h3>Unsplash</h3>
+    <p class="sub unsplashHelp">Get an Access Key from <a href="https://unsplash.com/oauth/applications?utm_source=vetro_home&amp;utm_medium=referral" target="_blank" rel="noopener noreferrer">unsplash.com/oauth/applications</a>. The key is saved on the TV.</p>
+    <div id="unsplashKeyControls" class="row">
+      <label class="field"><span>Unsplash Access Key</span><input type="password" id="unsplashKey" maxlength="200" autocomplete="off" spellcheck="false"></label>
+      <button class="primary" id="unsplashSave">Save key</button>
+      <button class="ghost" id="unsplashClear" hidden>Remove key</button>
+    </div>
+    <div id="unsplashRemove" hidden>
+      <p class="sub">Removing the key also clears your Unsplash wallpaper selections.</p>
+      <div class="row"><button id="unsplashConfirm">Remove key and photos</button><button class="ghost" id="unsplashKeep">Cancel</button></div>
+    </div>
+    <button id="unsplashRandomize" hidden>Randomize wallpapers</button>
+  </div>
   <div class="slots" id="slots"></div>
+  <p class="sub" id="unsplashStatus" role="status" hidden></p>
+  <div id="unsplashPicker" aria-labelledby="unsplashSlot" role="region" hidden>
+    <div class="row">
+      <h3 id="unsplashSlot"></h3>
+      <button class="ghost" id="unsplashClose">Close</button>
+    </div>
+    <div id="unsplashResults">
+      <div class="row unsplashSearch">
+        <label class="field"><span>Search Unsplash</span><input id="unsplashQuery" type="search" maxlength="100"></label>
+        <button id="unsplashSearch">Search</button>
+      </div>
+      <div id="unsplashGallery"></div>
+      <div class="row" id="unsplashPages" hidden>
+        <button id="unsplashPrevPage">Previous</button><span id="unsplashPage"></span><button id="unsplashNextPage">Next</button>
+      </div>
+    </div>
+    <div id="unsplashPreview" hidden>
+      <img id="unsplashImage" alt="">
+      <p class="photoCredit" id="unsplashCredit"></p>
+      <div class="row"><button class="primary" id="unsplashApply">Use photo</button><button id="unsplashBack">Back to results</button></div>
+    </div>
+  </div>
   <h3>Darkening</h3>
-  <div class="darkpv" id="darkPv"><div class="sh" id="darkSh"></div><div class="t">21:30</div><div class="r"><i></i><i></i><i></i><i></i></div></div>
+  <div class="darkpv" id="darkPv"><div class="sh" id="darkSh"></div><div class="t">21:30</div><div class="r"><i></i><i></i><i></i><i></i></div><div class="photoCredit" id="darkCredit"></div></div>
   <div class="row"><input type="range" id="dark" min="0" max="100" step="5"><b id="darkV" style="min-width:48px;text-align:right"></b></div>
   <h3>More</h3>
   <label class="tg"><input type="checkbox" id="fade"><span class="sw"></span><span><b>Crossfade</b><small>A slow fade from one picture to the next.</small></span></label>
@@ -266,13 +320,13 @@ var P = {
 var PX = { moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>', cloud: '<path d="M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.6A6 6 0 0 0 6.4 11 3.8 3.8 0 0 0 7 18.5z"/>' };
 function svg(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (P[n] || PX[n] || P.dot) + '</svg>'; }
 var SLOTS = [['morning', 'Morning', '6–11'], ['afternoon', 'Afternoon', '11–17'], ['evening', 'Evening', '17–21'], ['night', 'Night', '21–6']];
-var SETS = [['landscape', 'Landscape', 'land'], ['abstract', 'Abstract', 'abs'], ['own', 'My pictures only', 'own'], ['none', 'None', 'none']];
+var SETS = [['landscape', 'Landscape', 'land'], ['abstract', 'Abstract', 'abs'], ['unsplash', 'Unsplash', 'unsplash'], ['own', 'My pictures only', 'own'], ['none', 'None', 'none']];
 var ONOFF = /^(binary_sensor|switch|input_boolean|light|fan|lock|cover|automation|device_tracker|person)\./;
 var DOMAINS = { values: [['', 'All'], ['sensor', 'Sensors'], ['binary_sensor', 'Yes/no'], ['weather', 'Weather'], ['climate', 'Climate']],
   cards: [['', 'All'], ['light', 'Lights'], ['switch', 'Switches'], ['cover', 'Covers'], ['climate', 'Climate'], ['scene', 'Scenes'], ['script', 'Scripts'], ['fan', 'Fans']],
   weather: [['weather', 'Weather']] };
 
-var C = null, ENT = [], byId = {}, apps = [], walls = {}, own = [], connected = false;
+var C = null, ENT = [], byId = {}, apps = [], walls = {}, remote = {}, own = [], connected = false;
 var WX = { 'clear-night': 'Clear', sunny: 'Sunny', partlycloudy: 'Partly cloudy', cloudy: 'Cloudy', rainy: 'Rain', pouring: 'Heavy rain', snowy: 'Snow', 'snowy-rainy': 'Sleet', hail: 'Hail', fog: 'Fog', lightning: 'Thunderstorm', 'lightning-rainy': 'Thunderstorm', windy: 'Windy', 'windy-variant': 'Windy', exceptional: 'Warning' };
 var WXI = { 'clear-night': 'moon', sunny: 'sun', partlycloudy: 'cloud', cloudy: 'cloud', rainy: 'drop', pouring: 'drop', snowy: 'dot', fog: 'dot', lightning: 'bolt', 'lightning-rainy': 'bolt' };
 function $(id) { return document.getElementById(id); }
@@ -293,7 +347,7 @@ function body() {
   return {
     weather: C.weather, info: C.info.filter(function (l) { return l.entity; }), cards: C.cards.filter(function (c) { return c.entity; }),
     rows: C.rows, labels: C.labels, liveTile: C.liveTile, inputs: C.inputs, hidden: C.hidden, selfAppId: C.selfAppId,
-    wallpaper: { set: C.wallpaper.set, drift: C.wallpaper.drift, crossfade: C.wallpaper.crossfade }, darkening: C.darkening, idleMinutes: C.idleMinutes
+    wallpaper: { drift: C.wallpaper.drift, crossfade: C.wallpaper.crossfade }, darkening: C.darkening, idleMinutes: C.idleMinutes
   };
 }
 function save(now) {
@@ -493,45 +547,198 @@ $('apps').addEventListener('click', function (e) {
 
 // ---------- wallpaper ----------
 function slotNow() { var h = new Date().getHours(); return h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'afternoon' : h >= 17 && h < 21 ? 'evening' : 'night'; }
-function wallUrl(slot) { return walls[slot] ? 'wall?slot=' + slot + '&v=' + walls[slot] : ''; }
+function wallUrl(slot) { return remote[slot] ? remote[slot].image : walls[slot] ? 'wall?slot=' + slot + '&v=' + walls[slot] : ''; }
+function background(el, url) { el.style.backgroundImage = url ? 'url(' + JSON.stringify(url) + ')' : ''; }
+function photoCredit(photo) {
+  if (!photo) return '';
+  return 'Photo by <a target="_blank" rel="noopener noreferrer" href="' + esc(photo.profile) + '">' + esc(photo.name) +
+    '</a> on <a target="_blank" rel="noopener noreferrer" href="' + esc(photo.source) + '">Unsplash</a>';
+}
+function setWallStatus(d) {
+  C.wallpaper.set = d.set;
+  walls = d.walls; own = d.own; remote = d.remote;
+}
+var wallBusy = false, gallery = null, preview = null, previewReady = false;
 function renderWall() {
+  var isUnsplash = C.wallpaper.set === 'unsplash';
+  $('unsplashSettings').hidden = !isUnsplash;
+  $('unsplashStatus').hidden = !isUnsplash;
   $('sets').innerHTML = SETS.map(function (s) {
-    var th = (s[0] === C.wallpaper.set && wallUrl('afternoon')) ? ' style="background-image:url(\'' + wallUrl('afternoon') + '\')"' : '';
-    return '<button class="set' + (C.wallpaper.set === s[0] ? ' on' : '') + '" data-set="' + s[0] + '"><div class="th ' + s[2] + '"' + th + '></div><div class="n">' + s[1] + '</div></button>';
+    return '<button class="set' + (C.wallpaper.set === s[0] ? ' on' : '') + '" data-set="' + s[0] + '"><div class="th ' + s[2] + '"></div><div class="n">' + s[1] + '</div></button>';
   }).join('');
+  var active = $('sets').querySelector('.on .th');
+  if (active && !remote.afternoon) background(active, wallUrl('afternoon'));
   $('slots').hidden = C.wallpaper.set === 'none';
   $('slots').innerHTML = SLOTS.map(function (s) {
-    var u = wallUrl(s[0]);
-    return '<div class="slot"><div class="th"' + (u ? ' style="background-image:url(\'' + u + '\')"' : '') + '></div><b>' + s[1] + ' <small>' + s[2] + '</small></b>' +
-      '<div class="acts"><button data-up="' + s[0] + '">My picture</button>' + (own.indexOf(s[0]) >= 0 ? '<button class="ghost" data-rm="' + s[0] + '" title="Remove your picture">' + (C.wallpaper.set === 'own' ? 'Remove' : 'Reset') + '</button>' : '') + '</div></div>';
+    var slot = s[0], hasOwn = own.indexOf(slot) >= 0;
+    var pick = isUnsplash ? (C.unsplash.hasKey && !hasOwn ? '<button data-find="' + slot + '">Find photo</button>' : '') :
+      '<button data-up="' + slot + '">My picture</button>';
+    return '<div class="slot"><div class="th"></div><b>' + s[1] + ' <small>' + s[2] + '</small></b>' +
+      (remote[slot] ? '<div class="photoCredit">' + photoCredit(remote[slot]) + '</div>' : '') +
+      '<div class="acts">' + pick + (hasOwn ? '<button class="ghost" data-rm="' + slot + '" title="Remove your picture">' +
+      (C.wallpaper.set === 'own' ? 'Remove' : 'Reset') + '</button>' : '') + '</div></div>';
   }).join('');
-  var u = wallUrl(slotNow());
-  $('darkPv').style.backgroundImage = u ? 'url("' + u + '")' : '';
+  $('slots').querySelectorAll('.th').forEach(function (el, i) { background(el, wallUrl(SLOTS[i][0])); });
+  var slot = slotNow();
+  background($('darkPv'), wallUrl(slot));
+  $('darkCredit').innerHTML = photoCredit(remote[slot]);
+  $('unsplashKey').placeholder = C.unsplash.hasKey ? 'Key saved. Enter a new key to replace it.' : '';
+  $('unsplashClear').hidden = !C.unsplash.hasKey;
+  $('unsplashRandomize').hidden = !C.unsplash.hasKey || own.length === SLOTS.length;
   $('dark').value = C.darkening; $('darkV').textContent = C.darkening ? C.darkening + '%' : 'off'; $('darkSh').style.opacity = C.darkening / 100;
   $('fade').checked = C.wallpaper.crossfade; $('drift').checked = C.wallpaper.drift; $('idle').value = String(C.idleMinutes);
 }
+function showPreview(p) {
+  preview = p;
+  previewReady = false;
+  $('unsplashApply').disabled = true;
+  $('unsplashPreview').hidden = !p;
+  $('unsplashResults').hidden = !!p;
+  if (!p) { $('unsplashImage').removeAttribute('src'); return; }
+  $('unsplashImage').alt = p.description;
+  $('unsplashImage').src = p.wallpaper.image;
+  $('unsplashCredit').innerHTML = photoCredit(p.wallpaper);
+}
+function renderGallery() {
+  $('unsplashGallery').innerHTML = gallery.photos.map(function (p, i) {
+    return '<div class="unsplashResult"><button data-photo="' + i + '" aria-label="Preview ' + esc(p.description) + '">' +
+      '<img src="' + esc(p.thumbnail) + '" alt="" loading="lazy"></button><div class="photoCredit">' + photoCredit(p.wallpaper) + '</div></div>';
+  }).join('');
+  $('unsplashPages').hidden = gallery.pages < 2;
+  $('unsplashPage').textContent = 'Page ' + gallery.page + ' of ' + gallery.pages;
+}
+function closeGallery() {
+  gallery = null;
+  showPreview(null);
+  $('unsplashPicker').hidden = true;
+  $('unsplashGallery').textContent = '';
+}
+function wallControls(busy) {
+  wallBusy = busy;
+  document.querySelectorAll('#sets button, #slots button, #unsplashSettings button, #unsplashKey, #unsplashPicker button, #unsplashQuery')
+    .forEach(function (b) { b.disabled = busy; });
+  $('unsplashApply').disabled = busy || !previewReady;
+  $('unsplashPrevPage').disabled = busy || !gallery || gallery.page <= 1;
+  $('unsplashNextPage').disabled = busy || !gallery || gallery.page >= gallery.pages;
+}
+function unsplashStatus(message, err) {
+  $('unsplashStatus').textContent = message;
+  $('unsplashStatus').className = 'sub' + (err ? ' err' : '');
+}
+function unsplash(body, loading, done) {
+  if (!C || wallBusy) return;
+  wallControls(true); unsplashStatus(loading);
+  call('unsplash', body).then(function (d) {
+    C.unsplash = d.config; setWallStatus(d.status); renderWall();
+    if (d.search) {
+      gallery = d.search;
+      $('unsplashQuery').value = gallery.query;
+      renderGallery();
+      unsplashStatus(gallery.photos.length ? '' : 'No photos found. Try a different search.');
+      return;
+    }
+    closeGallery();
+    if (body.action === 'save' || body.action === 'clear') {
+      $('unsplashKey').value = '';
+      $('unsplashRemove').hidden = true;
+    }
+    if (body.action === 'clear') toast(done);
+    else unsplashStatus(done);
+  }).catch(function (e) { unsplashStatus(e.message, true); }).then(function () {
+    wallControls(false);
+    if (body.action === 'search' && body.page === 1 && gallery) $('unsplashQuery').focus();
+  });
+}
+$('unsplashSave').onclick = function () {
+  unsplash({ action: 'save', accessKey: $('unsplashKey').value }, 'Checking the key…', 'Access key saved.');
+};
+$('unsplashKey').onkeydown = function (e) { if (e.key === 'Enter') $('unsplashSave').click(); };
+$('unsplashClear').onclick = function () { $('unsplashRemove').hidden = false; $('unsplashConfirm').focus(); };
+$('unsplashKeep').onclick = function () { $('unsplashRemove').hidden = true; $('unsplashClear').focus(); };
+$('unsplashConfirm').onclick = function () { unsplash({ action: 'clear' }, 'Removing the key…', 'Access key removed.'); };
+$('unsplashRandomize').onclick = function () {
+  unsplash({ action: 'randomize' }, 'Finding wallpapers…', 'Random wallpapers saved.');
+};
+function findPhoto(slot) {
+  closeGallery();
+  gallery = { slot: slot, page: 1, pages: 0, photos: [] };
+  $('unsplashSlot').textContent = SLOTS.filter(function (s) { return s[0] === slot; })[0][1] + ' wallpaper';
+  $('unsplashQuery').value = '';
+  $('unsplashPicker').hidden = false;
+  renderGallery();
+  searchPhotos('', 1);
+}
+function searchPhotos(query, page) {
+  if (gallery) unsplash({ action: 'search', slot: gallery.slot, query: query, page: page }, 'Finding photos…');
+}
+$('unsplashSearch').onclick = function () { searchPhotos($('unsplashQuery').value, 1); };
+$('unsplashQuery').onkeydown = function (e) { if (e.key === 'Enter') $('unsplashSearch').click(); };
+$('unsplashPrevPage').onclick = function () { searchPhotos(gallery.query, gallery.page - 1); };
+$('unsplashNextPage').onclick = function () { searchPhotos(gallery.query, gallery.page + 1); };
+$('unsplashGallery').onclick = function (e) {
+  var button = e.target.closest('[data-photo]');
+  if (!button || !gallery || wallBusy) return;
+  unsplashStatus('');
+  showPreview(gallery.photos[Number(button.dataset.photo)]);
+  $('unsplashBack').focus();
+};
+$('unsplashBack').onclick = function () {
+  var i = gallery.photos.indexOf(preview);
+  showPreview(null); unsplashStatus('');
+  $('unsplashGallery').querySelector('[data-photo="' + i + '"]').focus();
+};
+$('unsplashClose').onclick = function () {
+  var slot = gallery.slot;
+  closeGallery(); unsplashStatus('');
+  var button = $('slots').querySelector('[data-find="' + slot + '"]');
+  if (button) button.focus();
+};
+$('unsplashImage').onload = function () { previewReady = !!preview; $('unsplashApply').disabled = wallBusy || !previewReady; };
+$('unsplashImage').onerror = function () { if (preview) unsplashStatus('The preview could not load. Go back to choose another photo.', true); };
+$('unsplashApply').onclick = function () {
+  if (preview && previewReady) unsplash({ action: 'apply', token: preview.token, slot: preview.slot }, 'Setting wallpaper…', 'Wallpaper saved.');
+};
 $('sets').addEventListener('click', function (e) {
-  var b = e.target.closest('[data-set]'); if (!b) return;
-  C.wallpaper.set = b.dataset.set; renderWall();
+  var b = e.target.closest('[data-set]'); if (!b || wallBusy) return;
+  closeGallery(); unsplashStatus(''); wallControls(true);
   toast(b.dataset.set === 'landscape' || b.dataset.set === 'abstract' ? 'Downloading the pictures to the TV…' : 'Saving…');
-  call('wallset', { set: C.wallpaper.set }).then(function (d) { walls = d.walls || {}; own = d.own || []; renderWall(); toast('Wallpaper ready'); }, function (x) { toast(x.message, true); });
+  call('wallset', { set: b.dataset.set }).then(function (d) {
+    setWallStatus(d); renderWall();
+    $('unsplashKey').value = '';
+    $('unsplashRemove').hidden = true;
+    toast('Wallpaper ready');
+    return d.set;
+  })
+    .catch(function (x) { toast(x.message, true); }).then(function (set) {
+      wallControls(false);
+      if (set === 'unsplash' && !C.unsplash.hasKey) $('unsplashKey').focus();
+    });
 });
 var upSlot = null;
 $('slots').addEventListener('click', function (e) {
-  var t = e.target;
+  var t = e.target; if (wallBusy) return;
+  if (t.dataset.find) findPhoto(t.dataset.find);
   if (t.dataset.up) { upSlot = t.dataset.up; $('file').value = ''; $('file').click(); }
-  if (t.dataset.rm) call('upload', { slot: t.dataset.rm, data: '' }).then(function (d) { walls = d.walls || {}; own = d.own || []; renderWall(); toast('Reset'); }, function (x) { toast(x.message, true); });
+  if (t.dataset.rm) uploadPicture(t.dataset.rm, '');
 });
+function uploadPicture(slot, data) {
+  if (gallery && gallery.slot === slot) closeGallery();
+  wallControls(true);
+  call('upload', { slot: slot, data: data }).then(function (d) { setWallStatus(d); renderWall(); toast(data ? 'Picture saved' : 'Reset'); })
+    .catch(function (x) { toast(x.message, true); }).then(function () { wallControls(false); });
+}
 // the picture is scaled to 1920x1080 here, in the browser, and sent as a JPEG
 $('file').onchange = function () {
-  var f = this.files && this.files[0]; if (!f || !upSlot) return;
+  var f = this.files && this.files[0]; if (!f || !upSlot || wallBusy) return;
+  var slot = upSlot;
   var img = new Image();
   img.onload = function () {
+    if (wallBusy) return;
     var cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080;
     var s = Math.max(1920 / img.width, 1080 / img.height), w = img.width * s, h = img.height * s;
     cv.getContext('2d').drawImage(img, (1920 - w) / 2, (1080 - h) / 2, w, h);
     toast('Sending the picture…');
-    call('upload', { slot: upSlot, data: cv.toDataURL('image/jpeg', 0.86) }).then(function (d) { walls = d.walls || {}; own = d.own || []; renderWall(); toast('Picture saved'); }, function (x) { toast(x.message, true); });
+    uploadPicture(slot, cv.toDataURL('image/jpeg', 0.86));
   };
   img.src = URL.createObjectURL(f);
 };
@@ -585,7 +792,7 @@ $('mIcons').addEventListener('click', function (e) { var b = e.target.closest('[
 
 // ---------- start ----------
 call('config').then(function (d) {
-  C = d.config; walls = d.status.walls || {}; own = d.status.own || [];
+  C = d.config; setWallStatus(d.status);
   chip('chipTv', d.status.listening ? 'ok' : 'err', d.status.listening ? 'Home running on the TV' : 'Home stopped' + (d.status.error ? ': ' + d.status.error : ''));
   $('selfApp').value = C.selfAppId || '';
   $('tech').textContent = 'Port ' + C.port + ' · Vetro at 127.0.0.1:' + C.vetroPort;

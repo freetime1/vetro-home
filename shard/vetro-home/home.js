@@ -184,6 +184,7 @@ var T = {
   }
 };
 var L = T[LANG] || T.en;
+L.V.unsplash = 'Unsplash';
 var WXI = { 'clear-night': 'moon', sunny: 'sun', partlycloudy: 'partly', cloudy: 'cloud', rainy: 'rain', pouring: 'rain', snowy: 'snow', 'snowy-rainy': 'snow', hail: 'snow',
   fog: 'fog', lightning: 'storm', 'lightning-rainy': 'storm', windy: 'wind', 'windy-variant': 'wind', exceptional: 'dot' };
 var CARD_ICON = { light: 'bulb', cover: 'blinds', climate: 'thermo', switch: 'power', input_boolean: 'power', fan: 'fan', lock: 'lock', scene: 'play', script: 'play' };
@@ -244,25 +245,50 @@ function renderInfo() {
 }
 
 // ---------- wallpaper ----------
-var bgFront = 'bgA';
+var bgFront = 'bgA', wallRetryAt = 0, wallLoad = 0, wallShown = '';
 function slotOf(h) { return h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'afternoon' : h >= 17 && h < 21 ? 'evening' : 'night'; }
 function wallTick(d) {
   if (!S.state) return;
-  var v = S.state.wallpaper.versions || {}, slot = slotOf(d.getHours());
-  var key = v[slot] ? slot + '@' + v[slot] : 'none';
-  if (key === S.slot) return;
-  var first = S.slot === null;
-  S.slot = key;
-  if (key === 'none') { $('bgA').className = 'bg'; $('bgB').className = 'bg'; return; }
-  var url = '/wall/' + slot + '?v=' + v[slot], img = new Image();
-  img.onload = function () {
-    var back = bgFront === 'bgA' ? 'bgB' : 'bgA', fade = S.state.wallpaper.crossfade && !first;
-    $(back).style.backgroundImage = 'url("' + url + '")';
+  var wall = S.state.wallpaper, slot = slotOf(d.getHours());
+  var v = (wall.versions || {})[slot], photo = (wall.remote || {})[slot];
+  var local = v ? '/wall/' + slot + '?v=' + v : '';
+  var key = JSON.stringify([local, photo]);
+  if (key === S.slot && (!wallRetryAt || d.getTime() < wallRetryAt)) return;
+  var load = ++wallLoad;
+  S.slot = key; wallRetryAt = 0;
+  function paint(url, credit) {
+    if (load !== wallLoad || url === wallShown) return;
+    var fade = S.state.wallpaper.crossfade && !!wallShown;
+    wallShown = url;
+    $('photoCredit').innerHTML = credit ? 'Photo by <a target="_blank" rel="noopener noreferrer" href="' + esc(credit.profile) + '">' +
+      esc(credit.name) + '</a> on <a target="_blank" rel="noopener noreferrer" href="' + esc(credit.source) + '">Unsplash</a>' : '';
+    if (!url) { $('bgA').className = 'bg'; $('bgB').className = 'bg'; return; }
+    var back = bgFront === 'bgA' ? 'bgB' : 'bgA';
+    $(back).style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
     $(back).className = 'bg on' + (fade ? '' : ' nofade');
     $(bgFront).className = 'bg' + (fade ? '' : ' nofade');
     bgFront = back;
+  }
+  function loadLocal() {
+    if (!local) return paint('', null);
+    var img = new Image();
+    img.onload = function () { paint(local, null); };
+    img.onerror = function () {
+      if (load !== wallLoad) return;
+      wallRetryAt = Date.now() + 30000;
+      paint('', null);
+    };
+    img.src = local;
+  }
+  if (!photo) return loadLocal();
+  var img = new Image();
+  img.onload = function () { paint(photo.image, photo); };
+  img.onerror = function () {
+    if (load !== wallLoad) return;
+    wallRetryAt = Date.now() + 30000;
+    loadLocal();
   };
-  img.src = url;
+  img.src = photo.image;
 }
 var drift = 0, driftDir = 1;
 setInterval(function () {
@@ -743,6 +769,7 @@ document.addEventListener('keydown', function (e) {
     else if (k === K.OK || isBack(k)) { if (k === K.OK) okLong = true; S.adjusting = false; paintFocus(); }
     e.preventDefault(); return;
   }
+  if (k === K.OK && $('photoCredit').contains(document.activeElement)) return;
   var r = S.focus.row, n2 = items(r).length;
   if (k === K.OK) {
     if (S.rows[r] === 'ha') return okPress(e, function () {

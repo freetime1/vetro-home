@@ -19,6 +19,9 @@ the Home key is pressed (Vetro → Launcher → Custom launcher). Setup is descr
 - raw.githubusercontent.com, only when you choose the Landscape or Abstract wallpapers: four pictures from
   [glasshouse-wallpapers](https://github.com/rorygallagher2024/glasshouse-wallpapers) (tag `v2`), each checked against
   the SHA-256 that repository publishes. Pictures you upload stay on the TV.
+- api.unsplash.com, when you save your own Access Key, find a photo, or set one as wallpaper in **Home → Wallpaper**.
+  The Access Key is kept in the Shard's config and sent to the Unsplash API. The TV and dashboard load Unsplash
+  photos from images.unsplash.com and display linked photographer credits.
 
 Nothing else is contacted and nothing about the TV or the network is collected.
 
