@@ -72,7 +72,7 @@ var T = {
     settings: 'Settings', sHelp: '↑ ↓ choose · ← → change · Back closes',
     sMore: 'Home Assistant, the place and the entities: on the Home page inside Vetro', sDl: 'Downloading the wallpapers…',
     S: { set: 'Wallpaper', drift: 'Slow drift', crossfade: 'Fade between times of day', darkening: 'Darkening', wsrc: 'Weather', unit: 'Units',
-      labels: 'Names under icons', live: 'TV tile', inputs: 'Inputs row', connectedOnly: 'Only connected inputs', ha: 'Home cards', idle: 'Dim after' },
+      labels: 'Names under icons', wideIcons: 'Wide app icons', live: 'TV tile', inputs: 'Inputs row', connectedOnly: 'Only connected inputs', ha: 'Home cards', idle: 'Dim after' },
     V: { landscape: 'Landscape', abstract: 'Abstract', own: 'Your pictures', none: 'None', internet: 'Internet', ha: 'Home Assistant', off: 'Off',
       yes: 'On', no: 'Off', never: 'Never', min: ' min' },
     allHelp: '<b>Hold OK</b> on an app to <b>add it to Home</b> or <b>uninstall it</b> (when the TV allows it); on Home, to <b>move</b> or <b>remove</b> it · <i></i> already on Home'
@@ -93,7 +93,7 @@ var T = {
     settings: 'Impostazioni', sHelp: '↑ ↓ scegli · ← → cambia · Indietro chiude',
     sMore: 'Home Assistant, città ed entità: nella pagina Home dentro Vetro', sDl: 'Scarico gli sfondi…',
     S: { set: 'Sfondo', drift: 'Movimento lento', crossfade: 'Dissolvenza tra le fasce', darkening: 'Oscuramento', wsrc: 'Meteo', unit: 'Unità',
-      labels: 'Nomi sotto le icone', live: 'Casella TV', inputs: 'Riga Ingressi', connectedOnly: 'Solo ingressi collegati', ha: 'Card Casa', idle: 'Riposo dopo' },
+      labels: 'Nomi sotto le icone', wideIcons: 'Icone larghe', live: 'Casella TV', inputs: 'Riga Ingressi', connectedOnly: 'Solo ingressi collegati', ha: 'Card Casa', idle: 'Riposo dopo' },
     V: { landscape: 'Paesaggio', abstract: 'Astratto', own: 'Le tue foto', none: 'Nessuno', internet: 'Internet', ha: 'Home Assistant', off: 'Spento',
       yes: 'Sì', no: 'No', never: 'Mai', min: ' min' },
     allHelp: '<b>Tieni premuto OK</b> su un\'app per <b>aggiungerla alla Home</b> o <b>disinstallarla</b> (se la TV lo permette); sulla Home, per <b>spostarla</b> o <b>toglierla</b> · <i></i> già nella Home'
@@ -114,7 +114,7 @@ var T = {
     settings: 'Ajustes', sHelp: '↑ ↓ elegir · ← → cambiar · Atrás cierra',
     sMore: 'Home Assistant, la ciudad y las entidades: en la página Home dentro de Vetro', sDl: 'Descargando los fondos…',
     S: { set: 'Fondo', drift: 'Movimiento lento', crossfade: 'Fundido entre franjas', darkening: 'Oscurecimiento', wsrc: 'Tiempo', unit: 'Unidades',
-      labels: 'Nombres bajo los iconos', live: 'Casilla TV', inputs: 'Fila de entradas', connectedOnly: 'Solo entradas conectadas', ha: 'Tarjetas de casa', idle: 'Reposo tras' },
+      labels: 'Nombres bajo los iconos', wideIcons: 'Iconos anchos', live: 'Casilla TV', inputs: 'Fila de entradas', connectedOnly: 'Solo entradas conectadas', ha: 'Tarjetas de casa', idle: 'Reposo tras' },
     V: { landscape: 'Paisaje', abstract: 'Abstracto', own: 'Tus fotos', none: 'Ninguno', internet: 'Internet', ha: 'Home Assistant', off: 'Apagado',
       yes: 'Sí', no: 'No', never: 'Nunca', min: ' min' },
     allHelp: '<b>Mantén pulsado OK</b> en una app para <b>añadirla a Inicio</b> o <b>desinstalarla</b> (si la TV lo permite); en Inicio, para <b>moverla</b> o <b>quitarla</b> · <i></i> ya en Inicio'
@@ -135,7 +135,7 @@ var T = {
     settings: 'Réglages', sHelp: '↑ ↓ choisir · ← → modifier · Retour ferme',
     sMore: 'Home Assistant, la ville et les entités : sur la page Home dans Vetro', sDl: 'Téléchargement des fonds…',
     S: { set: 'Fond d\'écran', drift: 'Mouvement lent', crossfade: 'Fondu entre les moments', darkening: 'Assombrissement', wsrc: 'Météo', unit: 'Unités',
-      labels: 'Noms sous les icônes', live: 'Case TV', inputs: 'Ligne Entrées', connectedOnly: 'Entrées connectées seulement', ha: 'Cartes maison', idle: 'Veille après' },
+      labels: 'Noms sous les icônes', wideIcons: 'Icônes larges', live: 'Case TV', inputs: 'Ligne Entrées', connectedOnly: 'Entrées connectées seulement', ha: 'Cartes maison', idle: 'Veille après' },
     V: { landscape: 'Paysage', abstract: 'Abstrait', own: 'Vos photos', none: 'Aucun', internet: 'Internet', ha: 'Home Assistant', off: 'Désactivée',
       yes: 'Oui', no: 'Non', never: 'Jamais', min: ' min' },
     allHelp: '<b>Maintenez OK</b> sur une appli pour l\'<b>ajouter à l\'accueil</b> ou la <b>désinstaller</b> (si la TV le permet) ; sur l\'accueil, pour la <b>déplacer</b> ou la <b>retirer</b> · <i></i> déjà sur l\'accueil'
@@ -156,7 +156,7 @@ var T = {
     settings: 'Definições', sHelp: '↑ ↓ escolher · ← → mudar · Voltar fecha',
     sMore: 'Home Assistant, a cidade e as entidades: na página Home dentro do Vetro', sDl: 'A transferir os fundos…',
     S: { set: 'Fundo', drift: 'Movimento lento', crossfade: 'Transição entre períodos', darkening: 'Escurecimento', wsrc: 'Tempo', unit: 'Unidades',
-      labels: 'Nomes sob os ícones', live: 'Mosaico TV', inputs: 'Linha de entradas', connectedOnly: 'Só entradas ligadas', ha: 'Cartões da casa', idle: 'Repouso após' },
+      labels: 'Nomes sob os ícones', wideIcons: 'Ícones largos', live: 'Mosaico TV', inputs: 'Linha de entradas', connectedOnly: 'Só entradas ligadas', ha: 'Cartões da casa', idle: 'Repouso após' },
     V: { landscape: 'Paisagem', abstract: 'Abstrato', own: 'As suas fotos', none: 'Nenhum', internet: 'Internet', ha: 'Home Assistant', off: 'Desligado',
       yes: 'Sim', no: 'Não', never: 'Nunca', min: ' min' },
     allHelp: '<b>Mantenha OK premido</b> numa app para a <b>adicionar ao Início</b> ou <b>desinstalar</b> (se a TV o permitir); no Início, para a <b>mover</b> ou <b>tirar</b> · <i></i> já no Início'
@@ -177,7 +177,7 @@ var T = {
     settings: 'Einstellungen', sHelp: '↑ ↓ wählen · ← → ändern · Zurück schließt',
     sMore: 'Home Assistant, Ort und Entitäten: auf der Home-Seite in Vetro', sDl: 'Hintergründe werden geladen…',
     S: { set: 'Hintergrund', drift: 'Langsame Bewegung', crossfade: 'Überblenden der Tageszeiten', darkening: 'Abdunkeln', wsrc: 'Wetter', unit: 'Einheit',
-      labels: 'Namen unter Symbolen', live: 'TV-Kachel', inputs: 'Zeile Eingänge', connectedOnly: 'Nur verbundene Eingänge', ha: 'Smart-Home-Karten', idle: 'Ruhe nach' },
+      labels: 'Namen unter Symbolen', wideIcons: 'Breite App-Symbole', live: 'TV-Kachel', inputs: 'Zeile Eingänge', connectedOnly: 'Nur verbundene Eingänge', ha: 'Smart-Home-Karten', idle: 'Ruhe nach' },
     V: { landscape: 'Landschaft', abstract: 'Abstrakt', own: 'Eigene Bilder', none: 'Keiner', internet: 'Internet', ha: 'Home Assistant', off: 'Aus',
       yes: 'Ein', no: 'Aus', never: 'Nie', min: ' Min.' },
     allHelp: '<b>OK gedrückt halten</b>: App <b>zum Home hinzufügen</b> oder <b>deinstallieren</b> (wenn der TV es erlaubt); auf dem Home <b>verschieben</b> oder <b>entfernen</b> · <i></i> schon auf dem Home'
@@ -308,8 +308,10 @@ function buildRows() {
     html += '<div class="row" data-r="ha"><h2>' + L.home + '<span id="hahint">' + L.hold + '</span></h2><div class="strip"><div class="track" id="hatrack"></div></div></div>';
     rows.push('ha');
   }
-  $('rows').innerHTML = html;
-  afterRender($('rows'));
+  var container = $('rows');
+  container.classList.toggle('three-rows', rows.length === 3);
+  container.innerHTML = html;
+  afterRender(container);
   S.rows = rows;
   if (S.focus.row >= rows.length) S.focus.row = 0;
   renderCards();
@@ -333,13 +335,14 @@ function renderCards() {
 
 function rowEl(r) { return document.querySelector('.row[data-r="' + S.rows[r] + '"]'); }
 function items(r) { var el = rowEl(r); return el ? el.querySelectorAll('.track > *') : []; }
-function paintFocus() {
-  var old = document.querySelectorAll('.focus');
-  for (var i = 0; i < old.length; i++) old[i].classList.remove('focus', 'adjusting', 'moving');
-  var nb = document.querySelectorAll('.near');
-  for (var q0 = 0; q0 < nb.length; q0++) nb[q0].classList.remove('near');
+function paintFocus(resetScroll) {
   if (S.all) return;
-  var rws = document.querySelectorAll('#rows .row');
+  var rows = $('rows');
+  var old = rows.querySelectorAll('.focus');
+  for (var i = 0; i < old.length; i++) old[i].classList.remove('focus', 'adjusting', 'moving');
+  var nb = rows.querySelectorAll('.near');
+  for (var q0 = 0; q0 < nb.length; q0++) nb[q0].classList.remove('near');
+  var rws = rows.children;
   for (var q = 0; q < rws.length; q++) rws[q].classList.toggle('active', rws[q].getAttribute('data-r') === S.rows[S.focus.row]);
   var r = S.focus.row, list = items(r), rn0 = S.rows[r];
   if (!list.length) return;
@@ -349,16 +352,21 @@ function paintFocus() {
   el.classList.add('focus');
   if (S.adjusting) el.classList.add('adjusting');
   if (S.moving && rn0 === 'apps') el.classList.add('moving');
-  // the Dock's swell: the neighbours grow a little with the focused icon
-  if (rn0 === 'apps') { if (list[idx - 1]) list[idx - 1].classList.add('near'); if (list[idx + 1]) list[idx + 1].classList.add('near'); }
+  // Neighbours swell in the square Home layout.
+  if (rn0 === 'apps' && !wideIcons) {
+    if (list[idx - 1]) list[idx - 1].classList.add('near');
+    if (list[idx + 1]) list[idx + 1].classList.add('near');
+  }
   // keep the focused tile in view: the track slides so the tile sits within the stage's margins
   var track = el.parentNode, x = el.offsetLeft, w = el.offsetWidth, cur = -(parseFloat(track.dataset.x) || 0);
-  var left = 112, right = 1920 - 112, shift = cur;
+  var left = 112, right = 1920 - 112, shift = resetScroll ? 0 : cur;
   if (x - shift + w > right) shift = x + w - right;
   if (x - shift < left) shift = x - left;
   shift = Math.max(0, shift);
-  track.dataset.x = -shift;
-  track.style.transform = 'translateX(' + (-shift) + 'px)';
+  if (shift !== cur) {
+    track.dataset.x = -shift;
+    track.style.transform = 'translateX(' + (-shift) + 'px)';
+  }
   var hint = '';
   var rn = S.rows[r];
   if (rn === 'ha') {
@@ -415,13 +423,17 @@ function adjust(dir) {
 }
 
 // ---------- all apps ----------
+var COLS = 10, allRequest = 0, allPaintedIdx = -1, allY = 0;
 function gridHtml() {
   return '<div id="gt">' + S.all.map(function (a) {
     return appTile(a, a.inHome ? ' home' : '');
   }).join('') + '</div>';
 }
-function loadAll() {
+function loadAll(opening) {
+  if (!S.all || (!opening && !$('all').classList.contains('on'))) return;
+  var request = ++allRequest;
   return api('/api/allapps').then(function (d) {
+    if (request !== allRequest) return;
     var was = S.all && S.all[S.allIdx];
     S.all = d.apps || [];
     if (was) { for (var i = 0; i < S.all.length; i++) if (S.all[i].slug === was.slug) { S.allIdx = i; break; } }
@@ -430,39 +442,62 @@ function loadAll() {
     $('allc').textContent = S.all.length;
     $('grid').innerHTML = gridHtml();
     afterRender($('grid'));
+    allPaintedIdx = -1;
+    allY = 0;
+    if (opening) {
+      $('all').className = 'on';
+      document.body.classList.add('allon');
+    }
     paintAll();
+  }, function (e) {
+    if (request === allRequest) throw e;
   });
 }
 function openAll() {
   S.allIdx = 0;
   S.all = [];
   $('allhelp').innerHTML = L.allHelp;
-  loadAll().then(function () {
-    $('all').className = 'on';
-    document.body.classList.add('allon');
-    paintAll();
-  }).catch(function (e) { S.all = null; toast(e.message); });
+  loadAll(true).catch(function (e) { closeAll(); toast(e.message); });
 }
-function closeAll() { closeMenu(); S.all = null; $('all').className = ''; document.body.classList.remove('allon'); paintFocus(); }
-var COLS = 10;
-function paintAll() {
-  var list = $('grid').querySelectorAll('.app');
-  for (var i = 0; i < list.length; i++) {
-    list[i].classList.toggle('focus', i === S.allIdx);
-    // the Dock's swell, along the line of the focused icon
-    list[i].classList.toggle('near', Math.abs(i - S.allIdx) === 1 && Math.floor(i / COLS) === Math.floor(S.allIdx / COLS));
-  }
-  var el = list[S.allIdx], gt = $('gt');
-  if (!el || !gt) return;
-  // keep the focused tile, outline included, inside the grid's window
-  var view = $('grid').clientHeight, pad = 48, top = el.offsetTop, h = el.offsetHeight, y = parseFloat(gt.dataset.y) || 0;
-  if (top - y < pad) y = top - pad;
-  if (top + h - y > view - pad) y = top + h - view + pad;
-  y = Math.max(0, y);
-  gt.dataset.y = y;
-  gt.style.transform = 'translateY(' + (-y) + 'px)';
+function closeAll() {
+  ++allRequest;
+  closeMenu();
+  S.all = null;
+  $('all').className = '';
+  document.body.classList.remove('allon');
+  paintFocus();
 }
+function allNeighbors(tiles, idx) {
+  var near = [];
+  if (idx > 0 && idx % COLS !== 0) near.push(tiles[idx - 1]);
+  if (idx >= 0 && idx % COLS !== COLS - 1 && idx + 1 < tiles.length) near.push(tiles[idx + 1]);
+  return near;
+}
+function paintAll(layoutChanged) {
+  var idx = S.allIdx, prev = allPaintedIdx;
+  if (idx === prev && !layoutChanged) return;
+  var gt = $('gt'), tiles = gt && gt.children, el = tiles && tiles[idx];
+  if (!el) return;
 
+  // Tiles in a row share their vertical geometry. Read it before updating any classes.
+  var y = allY;
+  if (layoutChanged || Math.floor(idx / COLS) !== Math.floor(prev / COLS)) {
+    var top = el.offsetTop, pad = 48;
+    y = Math.max(0, Math.min(y, top - pad), top + el.offsetHeight - $('grid').clientHeight + pad);
+  }
+  if (idx !== prev) {
+    var oldNear = allNeighbors(tiles, prev), near = allNeighbors(tiles, idx);
+    if (tiles[prev]) tiles[prev].classList.remove('focus');
+    el.classList.add('focus');
+    for (var i = 0; i < oldNear.length; i++) if (near.indexOf(oldNear[i]) < 0) oldNear[i].classList.remove('near');
+    for (var j = 0; j < near.length; j++) if (oldNear.indexOf(near[j]) < 0) near[j].classList.add('near');
+    allPaintedIdx = idx;
+  }
+  if (y !== allY) {
+    gt.style.transform = 'translateY(' + (-y) + 'px)';
+    allY = y;
+  }
+}
 // ---------- the hold-OK menu ----------
 function homeApp() {
   var el = items(S.focus.row)[S.focus.idx[S.focus.row]];
@@ -480,7 +515,7 @@ function openMenu(where) {
   } else {
     var a = S.all && S.all[S.allIdx];
     if (!a) return;
-    t = { app: a, el: $('grid').querySelectorAll('.app')[S.allIdx] };
+    t = { app: a, el: $('gt').children[S.allIdx] };
     opts = [{ id: 'open', label: L.open }];
     if (!a.inHome) opts.push({ id: 'add', label: L.add });
     else if (!a.locked) opts.push({ id: 'hide', label: L.remove });
@@ -548,6 +583,22 @@ function endMove(keep) {
 }
 
 // ---------- quick settings ----------
+var wideIcons = false;
+var ICON_STYLE_KEY = 'vetro-home.appletv';  // Keep the storage key used by earlier builds.
+try {
+  wideIcons = localStorage.getItem(ICON_STYLE_KEY) === 'true';
+} catch (e) {}
+function applyIconStyle() {
+  document.body.classList.toggle('wide-icons', wideIcons);
+}
+function saveIconStyle(v) {
+  wideIcons = v;
+  try {
+    localStorage.setItem(ICON_STYLE_KEY, String(v));
+  } catch (e) {}
+  applyIconStyle();
+  if (S.state) paintFocus(true);
+}
 var IDLE = [0, 1, 2, 5, 10, 15, 30, 60];
 function settingRows() {
   var c = S.set.cfg, w = c.wallpaper, rows = [
@@ -559,6 +610,7 @@ function settingRows() {
   ];
   if (c.weather.source !== 'off') rows.push({ k: 'unit', opts: ['c', 'f'], val: c.weather.unit, fmt: function (v) { return v === 'f' ? '°F' : '°C'; } });
   rows.push({ k: 'labels', bool: true, val: c.labels });
+  rows.push({ k: 'wideIcons', bool: true, val: wideIcons });
   rows.push({ k: 'live', bool: true, val: c.liveTile });
   rows.push({ k: 'inputs', bool: true, val: c.rows.inputs });
   if (c.rows.inputs) rows.push({ k: 'connectedOnly', bool: true, val: c.inputs.connectedOnly });
@@ -575,7 +627,7 @@ function closeSettings() { S.set = null; $('sets').className = ''; paintFocus();
 function paintSettings() {
   var rows = settingRows();
   S.set.idx = Math.min(S.set.idx, rows.length - 1);
-  $('sets').innerHTML = '<h1>' + L.settings + '</h1><div class="sl">' + rows.map(function (r, i) {
+  $('sets').innerHTML = '<h1>' + L.settings + '</h1><div id="setlist"' + (rows.length === 13 ? ' class="full"' : '') + '>' + rows.map(function (r, i) {
     var opts = r.bool ? [true, false] : r.opts, n = opts.indexOf(r.val);
     return '<div class="si' + (i === S.set.idx ? ' focus' : '') + '"><span class="sk">' + L.S[r.k] + '</span><span class="sv">' +
       (n > 0 || r.bool ? '<b>‹</b>' : '<b class="no">‹</b>') + '<em>' + esc(showVal(r)) + '</em>' + (n < opts.length - 1 || r.bool ? '<b>›</b>' : '<b class="no">›</b>') + '</span></div>';
@@ -591,6 +643,11 @@ function changeSetting(dir) {
     if (r.k === 'set' || r.k === 'wsrc' || r.k === 'unit') j = (j + r.opts.length) % r.opts.length;   // short lists go round
     if (j < 0 || j >= r.opts.length) return;
     v = r.opts[j];
+  }
+  if (r.k === 'wideIcons') {
+    saveIconStyle(v);
+    paintSettings();
+    return;
   }
   // the change shows at once on the panel and, where it can, on the Home behind it
   var P = setPatch;
@@ -639,14 +696,18 @@ document.addEventListener('keydown', function (e) {
   if (S.idle) { setIdle(false); e.preventDefault(); return; }
   if (S.set) {
     e.preventDefault();
-    var nr = settingRows().length;
-    if (k === K.UP) S.set.idx = Math.max(0, S.set.idx - 1);
-    else if (k === K.DOWN) S.set.idx = Math.min(nr - 1, S.set.idx + 1);
-    else if (k === K.RIGHT) return changeSetting(1);
+    if (k === K.UP || k === K.DOWN) {
+      var settings = $('setlist').children, prev = S.set.idx, next = prev + (k === K.UP ? -1 : 1);
+      if (settings[next]) {
+        settings[prev].classList.remove('focus');
+        settings[next].classList.add('focus');
+        S.set.idx = next;
+      }
+    } else if (k === K.RIGHT) return changeSetting(1);
     else if (k === K.LEFT) return changeSetting(-1);
     else if (k === K.OK) { if (!e.repeat && !okDown) changeSetting(1); return; }
     else if (isBack(k)) return closeSettings();
-    paintSettings(); return;
+    return;
   }
   if (S.menu) {
     e.preventDefault();
@@ -666,6 +727,7 @@ document.addEventListener('keydown', function (e) {
   }
   if (S.all) {
     var n = S.all.length;
+    if (!n && !isBack(k) && k !== K.UP) { e.preventDefault(); return; }
     if (k === K.RIGHT) S.allIdx = Math.min(n - 1, S.allIdx + 1);
     else if (k === K.LEFT) S.allIdx = Math.max(0, S.allIdx - 1);
     else if (k === K.DOWN) S.allIdx = Math.min(n - 1, S.allIdx + COLS);
@@ -719,6 +781,7 @@ function loadState() {
     if (S.moving && st0) d.apps = st0.apps;   // the row being arranged stays as the user has it
     S.state = d;
     document.body.classList.toggle('nolabels', !d.labels);
+    if (S.all && S.all.length && st0 && st0.labels !== d.labels) paintAll(true);
     if (!S.idle) $('shade').style.opacity = d.darkening / 100;
     if ((first || sig !== S.sig) && !S.moving && !(S.menu && S.menu.where === 'home')) { S.sig = sig; buildRows(); }
     tick();
@@ -728,6 +791,7 @@ function loadHa() {
   return api('/api/ha?lang=' + LANG).then(function (d) { S.ha = d; renderWeather(); renderInfo(); if (!S.adjusting && !acting) renderCards(); tick(); }).catch(function () {});
 }
 function refresh() { loadState().then(loadHa); }
+applyIconStyle();
 refresh();
 setInterval(tick, 1000);
 setInterval(function () { if (!document.hidden) loadState(); }, 60000);
